@@ -16,6 +16,7 @@
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.35",
+    "expo-speech": "~58.0.4",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "expo-symbols": "~58.0.5",
@@ -49,7 +50,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test:e2e": "playwright test",
-    "assets": "node scripts/generate-assets.mjs && python scripts/generate-lesson.py",
+    "assets": "node scripts/generate-assets.mjs && python scripts/generate-lesson.py && python scripts/narrate-lesson.py",
     "screenshots": "node scripts/capture-screens.mjs",
     "board": "node scripts/build-board.mjs",
     "presentation": "node scripts/capture-screens.mjs && node scripts/build-board.mjs"

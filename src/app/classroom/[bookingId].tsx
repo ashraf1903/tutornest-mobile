@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useVideoPlayer, VideoView } from 'expo-video';
-import { Mic, MicOff, Pause, PhoneOff, Play, Video as VideoIcon, VideoOff, type LucideIcon } from 'lucide-react-native';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
+import { Mic, MicOff, Pause, PhoneOff, Play, Video as VideoIcon, VideoOff, Volume2, VolumeX, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader } from '@/components/AppHeader';
@@ -13,7 +13,12 @@ import { useResponsive } from '@/components/useResponsive';
 import { lessonVideo } from '@/data/portraits';
 import { formatDateTime } from '@/features/schedule/time';
 import { useAppStore } from '@/features/store/AppStore';
+import { TutorPanel } from '@/features/tutor/TutorPanel';
 import { colors, radii, shadow, spacing, type } from '@/theme';
+
+function setPlayerMuted(p: VideoPlayer, muted: boolean) {
+  p.muted = muted;
+}
 
 function Control({ on, onPress, label, onIcon: OnIcon, offIcon: OffIcon, testID }: { on: boolean; onPress: () => void; label: string; onIcon: LucideIcon; offIcon: LucideIcon; testID: string }) {
   const Icon = on ? OnIcon : OffIcon;
@@ -40,6 +45,8 @@ export default function Classroom() {
   const live = booking?.status === 'upcoming' && booking.mode === 'online';
 
   const [lessonPlaying, setLessonPlaying] = useState(true);
+  const [videoSound, setVideoSound] = useState(false);
+  const [stopSignal, setStopSignal] = useState(0);
   const player = useVideoPlayer(lessonVideo, (p) => {
     p.loop = true;
     p.muted = true;
@@ -57,6 +64,25 @@ export default function Classroom() {
       clearTimeout(t);
     };
   }, [player, lessonPlaying]);
+
+  /** Browsers only allow audio after a tap, so the lesson starts muted with a clear sound button. */
+  const toggleVideoSound = () => {
+    const on = !videoSound;
+    setPlayerMuted(player, !on);
+    if (on && !lessonPlaying) {
+      player.play();
+      setLessonPlaying(true);
+    }
+    setVideoSound(on);
+  };
+
+  /** Pause the lesson video when the live tutor starts talking, so two voices never overlap. */
+  const onTutorStart = () => {
+    player.pause();
+    setPlayerMuted(player, true);
+    setVideoSound(false);
+    setLessonPlaying(false);
+  };
 
   const toggleLesson = () => {
     if (lessonPlaying) player.pause();
@@ -88,6 +114,7 @@ export default function Classroom() {
     setEnding(true);
     try {
       player.pause();
+      setStopSignal((n) => n + 1);
       await complete(booking.id);
       setConfirm(false);
       router.replace(`/review/${booking.id}`);
@@ -105,6 +132,10 @@ export default function Classroom() {
   const stage = (
     <View style={styles.stage} testID="lesson-stage">
       <VideoView player={player} style={styles.video} contentFit="contain" nativeControls={false} accessibilityLabel={`Lesson video: ${booking.subject} with ${tutor.name}`} />
+      <Pressable onPress={toggleVideoSound} accessibilityRole="button" accessibilityLabel={videoSound ? 'Mute lesson sound' : 'Turn on lesson sound'} testID="video-sound" style={[styles.soundBtn, !videoSound && styles.soundBtnOff]}>
+        {videoSound ? <Volume2 size={18} color={colors.white} /> : <VolumeX size={18} color={colors.white} />}
+        <Text style={[type.tiny, { color: colors.white }]}>{videoSound ? 'Sound on' : 'Tap for sound'}</Text>
+      </Pressable>
       <View style={styles.liveTag}><View style={styles.liveDot} /><Text style={[type.tiny, { color: colors.white }]}>LIVE · {mm}:{ss}</Text></View>
       <View style={styles.tutorTag}><Avatar portrait={tutor.portrait} name={tutor.name} size={28} /><Text style={[type.tiny, { color: colors.white }]}>{tutor.name}</Text></View>
       <View style={styles.preview} testID="participant-preview">
@@ -128,6 +159,14 @@ export default function Classroom() {
         <DemoBadge label="Demo classroom" tone="amber" />
       </View>
       <Text style={[type.caption]}>Bundled lesson video with simulated call controls. Live multi-device calls are a future integration.</Text>
+      <TutorPanel
+        tutorName={tutor.name}
+        tutorPortrait={tutor.portrait}
+        learnerPortrait={me?.role === 'student' ? 'student-kavin' : 'parent-anitha'}
+        learnerPhoto={me?.photoUri ?? null}
+        onStart={onTutorStart}
+        stopSignal={stopSignal}
+      />
       <View style={styles.controls}>
         <Control on={mic} onPress={() => setMic((v) => !v)} label="Mic" onIcon={Mic} offIcon={MicOff} testID="toggle-mic" />
         <Control on={cam} onPress={() => setCam((v) => !v)} label="Camera" onIcon={VideoIcon} offIcon={VideoOff} testID="toggle-camera" />
@@ -178,6 +217,8 @@ const styles = StyleSheet.create({
   stage: { width: '100%', aspectRatio: 16 / 10, borderRadius: radii.xxl, overflow: 'hidden', backgroundColor: '#1B1230', ...shadow.raised },
   video: { flex: 1 },
   liveTag: { position: 'absolute', bottom: spacing.md, right: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radii.pill },
+  soundBtn: { position: 'absolute', top: spacing.sm, left: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: 'rgba(22,163,74,0.9)', paddingHorizontal: spacing.md, minHeight: 36, borderRadius: radii.pill },
+  soundBtnOff: { backgroundColor: 'rgba(0,0,0,0.65)' },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#EF4444' },
   tutorTag: { position: 'absolute', bottom: spacing.md, left: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: 'rgba(0,0,0,0.55)', paddingRight: spacing.sm, padding: 3, borderRadius: radii.pill },
   preview: { position: 'absolute', right: spacing.sm, top: spacing.sm, width: 84, height: 96, borderRadius: radii.lg, backgroundColor: colors.primaryDeep, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, borderWidth: 2, borderColor: colors.white },

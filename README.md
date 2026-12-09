@@ -68,7 +68,7 @@ npx.cmd expo export -p web
 npm.cmd run test:e2e
 ```
 
-The smoke tests run against the web export in `dist/` on port 8091. They cover onboarding, profile validation, search and filters, booking (including a double-tap guard), the classroom, reviews, rescheduling, cancellation, home-visit completion, chat persistence after refresh, subject-linked search, progress, role dashboards, Reset Demo Data, and the phone and laptop layouts.
+The smoke tests run against the web export in `dist/` on port 8091. The live-tutor and Explore tests use a fake speaker, a fake microphone and mocked Wikipedia responses, so they run offline. They cover the Get Started reveal, the full name exchange and follow-up journey, the mic-denied and no-recognition typing fallbacks, the blocked-sound **Enable sound** button, Wikipedia outages and rate limits, and onboarding, profile validation, search and filters, booking (including a double-tap guard), the classroom, reviews, rescheduling, cancellation, home-visit completion, chat persistence after refresh, subject-linked search, progress, role dashboards, Reset Demo Data, and the phone and laptop layouts.
 
 ## Regenerate the presentation board
 
@@ -89,15 +89,25 @@ The original artwork can be regenerated with `npm.cmd run assets` (requires Pyth
 4. **Find a Tutor**: type a subject, then combine the Class and Mode filters. **Reset filters** clears them.
 5. **Priya Sharma**: 4.8 (120 reviews), B.Sc Mathematics, Online and Home Visit, 5 km away. Show the About, Reviews and Slots tabs.
 6. **Book Session**: choose a date and time, pick **Online**, then **Pay & Confirm** (a demo payment that collects no card details). You'll see *Session Confirmed!*
-7. **Open demo classroom**: the lesson video plays. Toggle the mic and camera, then tap **End Call** and confirm.
+7. **Open demo classroom**: tap **Tap for sound** to hear the narrated lesson. Then tap **Start talking with Priya**, say (or type) your name, and ask “What is a fraction?”, followed by “Tell me more” and “Give me an example”. Show the Wikipedia source link. Then tap **End Call** and confirm.
 8. **Rate & Review**: *Session Completed!* Tap 5 stars, write a review and tap **Submit**. Then **See Priya's reviews** to show it on her profile (121 reviews).
 9. **Bookings**: on **Upcoming**, show **Reschedule** (calendar of open slots) and **Cancel** (asks for confirmation). On **Completed**, cancelled sessions show a *Cancelled* status, and completed ones offer **Leave a review**.
 10. **Chat**: open Priya, send a message, refresh or restart the app, and the message is still there.
 11. **Progress**: 87% performance score, a purple weekly bar chart, Attendance, Assignments and Topic Mastery.
-12. **Explore More**: tap **Tamil**, and Find a Tutor opens with that filter applied.
+12. **Explore More**: tap **Mathematics** to see the Wikipedia overview and source link, tap the **Fraction** topic, search a topic, then tap **Find Mathematics tutors** to open Find a Tutor with that filter applied.
 13. **Profile → Reset Demo Data**: confirm, and the app returns to the welcome screen with the original demo data, ready to present again.
 
 Optional: reset, then sign up as a **Student** (learner dashboard) or a **Tutor** (teaching dashboard with a seeded upcoming session).
+
+## Live tutor (classroom) and open-source answers
+
+- **Lesson video sound:** the clip has a narrated voice track. Browsers block autoplay with sound, so the video starts muted. Tap **Tap for sound** on the video to hear it.
+- **Talk with the tutor:** tap **Start talking with Priya** (the tap is what allows the browser to play the voice). The tutor introduces herself, asks your name, remembers it for the session, and answers follow-ups such as *tell me more*, *give an example*, *say it more simply* or *what's my name?* without restarting.
+- **Turn-taking:** the mic only opens after the tutor finishes speaking (hands-free mode), so it doesn't pick up its own voice. Tap the mic to interrupt, or turn hands-free off.
+- **Voice input:** works in Chrome and Edge on a laptop (Web Speech API). If mic access is denied or the browser has no speech recognition, a banner explains this and you type instead. **On Android (Expo Go)** the tutor speaks aloud, but Expo Go has no speech-recognition module, so you type your reply. Tap the 🎤 key on the Android keyboard to dictate.
+- **Answers come from Wikipedia:** Simple English Wikipedia first (easier language), then English Wikipedia. Each answer shows a clickable source link. If Wikipedia can't be reached or is rate-limited, the tutor says so honestly instead of guessing.
+- **Explore More:** each subject card opens a learning page with a Wikipedia summary, starter topics, a topic search (with loading, no-results and error states plus **Try again**) and a **Find tutors** button.
+- An internet connection is needed for the Wikipedia answers and for speech recognition in Chrome. Wikipedia text is licensed CC BY-SA 4.0.
 
 ## Demo data behaviour
 

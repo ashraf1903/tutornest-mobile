@@ -8,6 +8,9 @@ Every bundled asset is original artwork created for TutorNest and can be regener
 | App icon, adaptive icon, splash, favicon | `assets/images/*` | Rendered from the logo by `scripts/generate-assets.mjs` | Original work (CC0 1.0) |
 | Tutor and family portraits (fictional illustrated people) | `assets/portraits/*.png` | Original flat SVG illustrations in `scripts/assets-svg.mjs` | Original work (CC0 1.0) |
 | Whiteboard lesson clip "Adding Fractions" + poster | `assets/lessons/fractions-lesson.mp4`, `assets/lessons/fractions-poster.jpg` | Generated frame by frame by `scripts/generate-lesson.py` (Pillow + ffmpeg) | Original work (CC0 1.0) |
+| Lesson narration (voice track in the lesson clip) | `assets/lessons/fractions-lesson.mp4` | Synthesised by `scripts/narrate-lesson.py` with ffmpeg's built-in CMU Flite voice (`slt`) | Flite is free software (BSD-style license); the narration script is original (CC0 1.0) |
+| Tutor speech at runtime | Device text-to-speech via `expo-speech` | Android / browser voices | Provided by the device |
+| Tutor answers and Explore content | Fetched at runtime from Wikipedia and Simple English Wikipedia; never bundled | https://wikipedia.org | CC BY-SA 4.0, with source links shown in the app |
 | Icons | `lucide-react-native` package | https://lucide.dev | ISC License |
 | Fonts | System fonts (Inter / Segoe UI / Roboto fallback stack) | Device or OS | Not bundled |
 

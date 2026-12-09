@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { Atom, BookA, Calculator, Globe2, Languages, Laptop, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppHeader } from '@/components/AppHeader';
@@ -8,17 +7,10 @@ import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { TutorCard } from '@/components/TutorCard';
 import { useResponsive } from '@/components/useResponsive';
 import { SUBJECTS } from '@/data/seed';
+import { SUBJECT_META as META } from '@/features/learn/subjects';
 import { useSnapshot } from '@/features/store/AppStore';
 import { colors, radii, shadow, spacing, type } from '@/theme';
 
-const META: Record<(typeof SUBJECTS)[number], { icon: LucideIcon; tint: string; blurb: string }> = {
-  Mathematics: { icon: Calculator, tint: '#6D28D9', blurb: 'Numbers, algebra & geometry' },
-  Science: { icon: Atom, tint: '#0F766E', blurb: 'Physics, chemistry & biology' },
-  English: { icon: BookA, tint: '#BE185D', blurb: 'Reading, grammar & writing' },
-  Tamil: { icon: Languages, tint: '#B45309', blurb: 'Ilakkanam & literature' },
-  'Social Studies': { icon: Globe2, tint: '#1D4ED8', blurb: 'History, civics & geography' },
-  'Computer Science': { icon: Laptop, tint: '#4C1D95', blurb: 'Coding & digital skills' },
-};
 
 type Tab = 'subjects' | 'tutors';
 
@@ -39,9 +31,9 @@ export default function Explore() {
             return (
               <View key={sub} style={{ flexBasis: `${100 / subjectCols}%`, padding: spacing.xs }}>
                 <Pressable
-                  onPress={() => router.push({ pathname: '/tutors', params: { subject: sub } })}
+                  onPress={() => router.push({ pathname: '/learn/[subject]', params: { subject: sub } })}
                   accessibilityRole="button"
-                  accessibilityLabel={`${sub}, ${count} tutors`}
+                  accessibilityLabel={`${sub}: learn from Wikipedia, ${count} tutors`}
                   testID={`explore-subject-${sub.replace(' ', '-')}`}
                   style={({ pressed }) => [styles.subject, pressed && { opacity: 0.85 }]}
                 >

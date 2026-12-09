@@ -19,3 +19,16 @@ test('responsive layout: sidebar tabs on laptop, bottom tabs on phone', async ({
   if (info.project.name === 'laptop') expect(Math.abs(a.y - b.y)).toBeLessThan(4); // side by side
   else expect(b.y).toBeGreaterThan(a.y + a.height - 4); // stacked
 });
+
+test('Get Started reveals and focuses the role choices at this screen size', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('/welcome');
+  await expect(tid(page, 'role-parent')).toHaveCount(0);
+  await tid(page, 'get-started').click();
+  await expect(tid(page, 'role-parent')).toBeVisible();
+  await expect(tid(page, 'role-parent')).toBeFocused();
+  await tid(page, 'role-parent').click();
+  await tid(page, 'continue-role').click();
+  await expect(page).toHaveURL(/create-profile\?role=parent/);
+});

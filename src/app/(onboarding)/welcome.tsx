@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ArrowRight, BookOpenCheck, GraduationCap, type LucideIcon, Users } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Logo, TAGLINE } from '@/components/Logo';
@@ -25,7 +25,13 @@ export default function Welcome() {
 
   const getStarted = () => {
     setStarted(true);
-    requestAnimationFrame(() => scroll.current?.scrollTo({ y: Math.max(0, rolesY.current - 24), animated: true }));
+    // Wait for the role list to render, then bring it into view and move focus to it.
+    setTimeout(() => {
+      scroll.current?.scrollTo({ y: Math.max(0, rolesY.current - 24), animated: true });
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        (document.querySelector('[data-testid="role-parent"]') as HTMLElement | null)?.focus();
+      }
+    }, 120);
   };
 
   const compact = started && !isWide;
@@ -37,7 +43,7 @@ export default function Welcome() {
       {!compact ? <Text style={[type.display, styles.heroTitle]}>Welcome to TutorNest</Text> : null}
       <Text style={[type.heading, styles.heroTag]}>{TAGLINE}</Text>
       {!compact ? <Text style={[type.body, styles.heroBody]}>Trusted home and online tutors for Classes 1–12, with booking, classes, chat and progress in one place.</Text> : null}
-      {!isWide || !started ? (
+      {!started ? (
         <Button label="Get Started" variant="secondary" icon={ArrowRight} onPress={getStarted} testID="get-started" style={styles.heroBtn} />
       ) : null}
     </LinearGradient>
@@ -88,9 +94,9 @@ export default function Welcome() {
     <LinearGradient colors={gradients.screen} style={styles.fill}>
       <SafeAreaView style={styles.fill}>
         <ScrollView ref={scroll} contentContainerStyle={[styles.scroll, isWide && styles.scrollWide]} keyboardShouldPersistTaps="handled">
-          <View style={[styles.inner, isWide && styles.innerWide]}>
-            <View style={isWide ? styles.half : undefined}>{hero}</View>
-            {(started || isWide) ? <View style={isWide ? styles.half : undefined}>{roles}</View> : null}
+          <View style={[styles.inner, isWide && started && styles.innerWide]}>
+            <View style={isWide && started ? styles.half : undefined}>{hero}</View>
+            {started ? <View style={isWide ? styles.half : undefined}>{roles}</View> : null}
           </View>
         </ScrollView>
       </SafeAreaView>

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { mockWikipedia } from './fakes';
 import { onboard, tid } from './helpers';
 
 const snapshot = (page: import('@playwright/test').Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tutornest:snapshot')!));
@@ -100,15 +101,18 @@ test('chat message persists after refresh', async ({ page }) => {
   await expect(tid(page, 'message-list').getByText('Can we cover algebra next time?', { exact: true })).toBeVisible();
 });
 
-test('explore subject opens Find a Tutor with the filter applied', async ({ page }) => {
+test('explore subject → learning page → Find a Tutor with the filter applied', async ({ page }) => {
+  await mockWikipedia(page, 'down');
   await onboard(page);
   await tid(page, 'explore-more').click();
   await tid(page, 'explore-subject-Tamil').click();
+  await expect(page).toHaveURL(/learn\/Tamil/);
+  await tid(page, 'find-subject-tutors').click();
   await expect(page).toHaveURL(/tutors\?subject=Tamil/);
   await expect(tid(page, 'tutor-search')).toHaveValue('Tamil');
   await expect(tid(page, 'result-count')).toHaveText('1 tutor found');
   await expect(tid(page, 'tutor-card-divya-natarajan')).toBeVisible();
-  await page.goBack();
+  await page.goto('/explore');
   await tid(page, 'explore-tab-tutors').click();
   await tid(page, 'tutor-card-arjun-ravi').click();
   await expect(tid(page, 'tutor-name')).toHaveText('Arjun Ravi');
