@@ -1,8 +1,6 @@
-import { Platform, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Line, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import { StyleSheet, Text, View } from 'react-native';
 import { colors, type } from '@/theme';
-
-const FONT = Platform.OS === 'web' ? 'Inter, Segoe UI, Roboto, sans-serif' : undefined;
+import { GrowColumn } from './motion';
 
 interface Props {
   data: { label: string; score: number }[];
@@ -10,51 +8,37 @@ interface Props {
   width: number;
 }
 
-/** Purple bar chart with a text equivalent for screen readers. */
+/** Purple bar chart whose bars grow in one by one, with a text equivalent for screen readers. */
 export function BarChart({ data, height = 200, width }: Props) {
-  const padTop = 22;
-  const padBottom = 28;
-  const plotH = height - padTop - padBottom;
+  const plotH = height - 46;
   const slot = width / data.length;
   const barW = Math.min(40, slot * 0.56);
   const summary = data.map((d) => `${d.label}: ${d.score}%`).join(', ');
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={`Weekly performance chart. ${summary}`} testID="progress-chart">
-      <Svg width={width} height={height}>
-        <Defs>
-          <LinearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.primarySoft} />
-            <Stop offset="1" stopColor={colors.primaryDeep} />
-          </LinearGradient>
-        </Defs>
-        {[0, 50, 100].map((g) => {
-          const y = padTop + plotH - (g / 100) * plotH;
-          return <Line key={g} x1={0} x2={width} y1={y} y2={y} stroke={colors.border} strokeDasharray="4 4" />;
-        })}
-        {data.map((d, i) => {
-          const h = (d.score / 100) * plotH;
-          const x = i * slot + (slot - barW) / 2;
-          const y = padTop + plotH - h;
-          return (
-            <Rect key={d.label} x={x} y={y} width={barW} height={h} rx={8} fill="url(#bar)" />
-          );
-        })}
+    <View accessible accessibilityRole="image" accessibilityLabel={`Weekly performance chart. ${summary}`} testID="progress-chart" style={{ width, height }}>
+      <View style={[StyleSheet.absoluteFill, { top: 18, height: plotH }]} pointerEvents="none">
+        {[0, 1, 2].map((g) => <View key={g} style={[styles.grid, { top: (plotH / 2) * g }]} />)}
+      </View>
+      <View style={[styles.plot, { height: plotH + 18 }]}>
         {data.map((d, i) => (
-          <SvgText key={`v${d.label}`} x={i * slot + slot / 2} y={padTop + plotH - (d.score / 100) * plotH - 6} fontSize={11} fontWeight="700" fontFamily={FONT} fill={colors.primaryDeep} textAnchor="middle">
-            {`${d.score}`}
-          </SvgText>
+          <View key={d.label} style={[styles.col, { width: slot }]}>
+            <Text style={[type.tiny, { color: colors.primaryDeep }]}>{d.score}</Text>
+            <GrowColumn percent={d.score} height={plotH} width={barW} delay={i * 90} color={i === data.length - 1 ? colors.primaryDeep : colors.primary} />
+          </View>
         ))}
-        {data.map((d, i) => (
-          <SvgText key={`l${d.label}`} x={i * slot + slot / 2} y={height - 8} fontSize={12} fontFamily={FONT} fill={colors.textMuted} textAnchor="middle">
-            {d.label}
-          </SvgText>
-        ))}
-      </Svg>
+      </View>
+      <View style={styles.labels}>
+        {data.map((d) => <Text key={d.label} style={[type.caption, { width: slot, textAlign: 'center' }]}>{d.label}</Text>)}
+      </View>
       <Text style={styles.srOnly}>{summary}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  grid: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
+  plot: { flexDirection: 'row', alignItems: 'flex-end' },
+  col: { alignItems: 'center', gap: 4 },
+  labels: { flexDirection: 'row', marginTop: 6 },
   srOnly: { ...type.tiny, position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
 });

@@ -7,11 +7,13 @@ import { BarChart } from '@/components/BarChart';
 import { Card } from '@/components/Card';
 import { DemoBadge, SectionTitle } from '@/components/Feedback';
 import { Screen } from '@/components/Screen';
+import { GrowBar, Reveal, useCountUp } from '@/components/motion';
 import { useResponsive } from '@/components/useResponsive';
 import { useSnapshot } from '@/features/store/AppStore';
 import { colors, radii, spacing, type } from '@/theme';
 
 function Ring({ value, size = 120 }: { value: number; size?: number }) {
+  const v = useCountUp(value);
   const stroke = 12;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -19,18 +21,18 @@ function Ring({ value, size = 120 }: { value: number; size?: number }) {
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityLabel={`Performance score ${value} percent`}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.lavender} strokeWidth={stroke} fill="none" />
-        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.primary} strokeWidth={stroke} fill="none" strokeDasharray={`${(value / 100) * c} ${c}`} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={colors.primary} strokeWidth={stroke} fill="none" strokeDasharray={`${(v / 100) * c} ${c}`} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       </Svg>
-      <Text style={[type.display, { color: colors.primaryDeep }]} testID="performance-score">{value}%</Text>
+      <Text style={[type.display, { color: colors.primaryDeep }]} testID="performance-score" accessibilityLabel={`${value}%`}>{Math.round(v)}%</Text>
     </View>
   );
 }
 
-function Meter({ label, percent, detail }: { label: string; percent: number; detail: string }) {
+function Meter({ label, percent, detail, index }: { label: string; percent: number; detail: string; index: number }) {
   return (
     <View style={{ gap: spacing.xs }} accessible accessibilityLabel={`${label}: ${detail}`}>
       <View style={styles.meterTop}><Text style={type.bodyStrong}>{label}</Text><Text style={type.label}>{detail}</Text></View>
-      <View style={styles.track}><View style={[styles.fill, { width: `${percent}%` }]} /></View>
+      <GrowBar percent={percent} height={12} delay={index * 100} />
     </View>
   );
 }
@@ -69,19 +71,19 @@ export default function Progress() {
       </View>
 
       <View style={styles.stats}>
-        {stats.map(({ icon: Icon, label, value, sub }) => (
-          <Card key={label} style={styles.stat} testID={`stat-${label.replace(' ', '-').toLowerCase()}`}>
+        {stats.map(({ icon: Icon, label, value, sub }, i) => (
+          <Reveal key={label} index={i + 1} style={styles.statWrap}><Card style={styles.stat} testID={`stat-${label.replace(' ', '-').toLowerCase()}`}>
             <View style={styles.statIcon}><Icon size={22} color={colors.primary} /></View>
             <Text style={type.caption}>{label}</Text>
             <Text style={type.title}>{value}</Text>
             <Text style={type.caption}>{sub}</Text>
-          </Card>
+          </Card></Reveal>
         ))}
       </View>
 
       <SectionTitle title="Topic Mastery" />
       <Card style={{ gap: spacing.lg }}>
-        {p.topicMastery.map((t) => <Meter key={t.topic} label={t.topic} percent={t.percent} detail={`${t.percent}%`} />)}
+        {p.topicMastery.map((t, i) => <Meter key={t.topic} label={t.topic} percent={t.percent} detail={`${t.percent}%`} index={i} />)}
       </Card>
       <Text style={[type.caption, { textAlign: 'center' }]}>Chart values: {p.weekly.map((w) => `${w.label} ${w.score}%`).join(', ')}.</Text>
     </Screen>
@@ -92,7 +94,8 @@ const styles = StyleSheet.create({
   top: { gap: spacing.lg },
   scoreCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  stat: { flex: 1, minWidth: 100, gap: 2, padding: spacing.md },
+  statWrap: { flex: 1, minWidth: 100 },
+  stat: { gap: 2, padding: spacing.md },
   statIcon: { width: 40, height: 40, borderRadius: radii.md, backgroundColor: colors.lavender, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   meterTop: { flexDirection: 'row', justifyContent: 'space-between' },
   track: { height: 12, borderRadius: 6, backgroundColor: colors.lavender, overflow: 'hidden' },

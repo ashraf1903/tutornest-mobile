@@ -13,6 +13,7 @@ import { TextField } from '@/components/TextField';
 import { formatDateTime } from '@/features/schedule/time';
 import { useAppStore } from '@/features/store/AppStore';
 import { colors, spacing, type } from '@/theme';
+import { PopIn } from '@/components/motion';
 
 const LABELS = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
 
@@ -56,7 +57,7 @@ export default function Review() {
   return (
     <Screen testID="screen-review" maxWidth={620} header={<AppHeader title="Rate & Review" fallbackHref="/bookings" />}>
       <Card style={styles.card}>
-        <View style={styles.success}><CheckCircle2 size={52} color={colors.white} /></View>
+        <PopIn style={styles.success}><CheckCircle2 size={52} color={colors.white} /></PopIn>
         <Text style={[type.display, styles.center]} testID="session-completed">Session Completed!</Text>
         <View style={styles.tutor}>
           <Avatar portrait={tutor.portrait} name={tutor.name} size={44} />

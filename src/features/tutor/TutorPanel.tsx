@@ -8,6 +8,8 @@ import type { PortraitKey } from '@/data/types';
 import { colors, radii, spacing, touch, type } from '@/theme';
 import { SourceLink } from './SourceLink';
 import { useTutorConversation } from './useTutorConversation';
+import Animated, { FadeInLeft, FadeInRight, ReduceMotion } from 'react-native-reanimated';
+import { Pulse } from '@/components/motion';
 
 interface Props {
   tutorName: string;
@@ -114,7 +116,7 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
         {t.lines.map((l) => {
           const tutor = l.from === 'tutor';
           return (
-            <View key={l.id} style={[styles.row, !tutor && styles.rowMine]}>
+            <Animated.View key={l.id} entering={(tutor ? FadeInLeft : FadeInRight).duration(320).springify().damping(18).reduceMotion(ReduceMotion.System)} style={[styles.row, !tutor && styles.rowMine]}>
               {tutor ? <Avatar portrait={tutorPortrait} name={tutorName} size={28} /> : null}
               <View style={[styles.bubbleWrap, !tutor && { alignItems: 'flex-end' }]}>
                 <View style={[styles.bubble, tutor ? styles.tutorBubble : styles.mineBubble, l.tone === 'error' && styles.errorBubble]} testID={tutor ? 'tutor-line' : 'learner-line'}>
@@ -123,7 +125,7 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
                 {l.sources?.map((s) => <SourceLink key={s.url} label={s.label} url={s.url} testID="source-link" />)}
               </View>
               {!tutor ? <Avatar uri={learnerPhoto} portrait={learnerPortrait} name="You" size={28} /> : null}
-            </View>
+            </Animated.View>
           );
         })}
         {t.interim ? (
@@ -142,6 +144,7 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
             testID="tutor-mic"
             style={[styles.mic, t.status === 'listening' && styles.micLive]}
           >
+            <Pulse active={t.status === 'listening'} size={touch.min} />
             <Mic size={22} color={t.status === 'listening' ? colors.white : colors.primary} />
           </Pressable>
         ) : null}

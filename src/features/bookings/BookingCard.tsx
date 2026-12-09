@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { CalendarClock, CheckCircle2, ChevronDown, ChevronUp, House, Star, Video, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -51,7 +52,7 @@ export function BookingCard({ booking, tutor, review, onReschedule, onCancel, on
       </View>
 
       {open ? (
-        <View style={styles.details} testID={`booking-details-${booking.id}`}>
+        <Animated.View entering={FadeInDown.duration(260).reduceMotion(ReduceMotion.System)} style={styles.details} testID={`booking-details-${booking.id}`}>
           <Text style={type.caption}>Booking ID: {booking.id}</Text>
           <Text style={type.caption}>Delivery: {booking.mode === 'online' ? 'Demo classroom (in app)' : `Home visit · tutor travels ${tutor.distanceKm} km`}</Text>
           <Text style={type.caption}>Payment: {formatInr(booking.priceInr)} · Demo payment (no money moved)</Text>
@@ -61,7 +62,7 @@ export function BookingCard({ booking, tutor, review, onReschedule, onCancel, on
               <Button label="Mark home visit completed" icon={CheckCircle2} variant="secondary" onPress={onComplete} loading={completing} testID={`complete-${booking.id}`} />
             </View>
           ) : null}
-        </View>
+        </Animated.View>
       ) : null}
 
       {upcoming ? (

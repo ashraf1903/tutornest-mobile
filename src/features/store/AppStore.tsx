@@ -3,6 +3,7 @@ import { createSeedSnapshot } from '@/data/seed';
 import type { Profile, Snapshot } from '@/data/types';
 import { bookSession, cancelBooking, completeBooking, newId, rescheduleBooking, type BookingRequest } from '@/features/bookings/rules';
 import { sendMessage } from '@/features/chat/rules';
+import { respondToRequest, toggleGoal, toggleHomework } from '@/features/dashboard/rules';
 import { cleanupOldPhotos } from '@/features/profile/photo';
 import { submitReview, type ReviewInput } from '@/features/reviews/rules';
 import { loadSnapshot, saveSnapshot } from '@/storage/snapshot';
@@ -21,6 +22,9 @@ interface AppStore {
   review: (input: Omit<ReviewInput, 'author'>) => Promise<void>;
   send: (threadId: string, text: string) => Promise<void>;
   resetDemo: () => Promise<void>;
+  toggleHomework: (id: string) => Promise<void>;
+  toggleGoal: (id: string) => Promise<void>;
+  respondRequest: (id: string, accept: boolean) => Promise<void>;
 }
 
 const Ctx = createContext<AppStore | null>(null);
@@ -89,6 +93,9 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           result: undefined,
         })),
       send: (threadId, text) => mutate((s) => ({ next: sendMessage(s, threadId, text, newId('msg')), result: undefined })),
+      toggleHomework: (id) => mutate((s) => ({ next: toggleHomework(s, id), result: undefined })),
+      toggleGoal: (id) => mutate((s) => ({ next: toggleGoal(s, id), result: undefined })),
+      respondRequest: (id, accept) => mutate((s) => ({ next: respondToRequest(s, id, accept), result: undefined })),
       resetDemo: () =>
         mutate(() => ({ next: createSeedSnapshot(), result: undefined })).then(() => cleanupOldPhotos(null)),
     }),

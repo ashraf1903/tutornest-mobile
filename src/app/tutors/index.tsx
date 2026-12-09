@@ -15,6 +15,7 @@ import type { ClassBand, Mode } from '@/data/types';
 import { useSnapshot } from '@/features/store/AppStore';
 import { DEFAULT_FILTERS, filterTutors, hasActiveFilters, type TutorFilters } from '@/features/tutors/filter';
 import { colors, spacing, type } from '@/theme';
+import { Reveal } from '@/components/motion';
 
 export default function FindTutor() {
   const { subject } = useLocalSearchParams<{ subject?: string }>();
@@ -76,10 +77,10 @@ export default function FindTutor() {
         <EmptyState icon={SearchX} title="No tutors match" message="Try another subject, class or mode." action={<Button label="Reset filters" variant="secondary" onPress={reset} testID="empty-reset" />} />
       ) : (
         <View style={styles.grid}>
-          {results.map((t) => (
-            <View key={t.id} style={{ flexBasis: `${100 / columns}%`, padding: spacing.xs }}>
+          {results.map((t, i) => (
+            <Reveal key={t.id} index={i} style={{ flexBasis: `${100 / columns}%`, padding: spacing.xs }}>
               <TutorCard tutor={t} onPress={() => router.push(`/tutors/${t.id}`)} />
-            </View>
+            </Reveal>
           ))}
         </View>
       )}

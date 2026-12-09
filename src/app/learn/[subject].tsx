@@ -15,6 +15,7 @@ import { isSubject, SUBJECT_META } from '@/features/learn/subjects';
 import { loadArticle, searchBoth, sentences, SourceUnavailableError, type WikiSearchHit, type WikiSummary } from '@/features/learn/wikipedia';
 import { SourceLink } from '@/features/tutor/SourceLink';
 import { colors, radii, spacing, type } from '@/theme';
+import { Reveal, Skeleton } from '@/components/motion';
 
 type Load<T> = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'done'; data: T };
 
@@ -24,8 +25,12 @@ function ArticleCard({ load, onRetry, testID }: { load: Load<WikiSummary>; onRet
   if (load.state === 'idle') return null;
   if (load.state === 'loading') {
     return (
-      <Card style={styles.center} testID={`${testID}-loading`}>
-        <ActivityIndicator color={colors.primary} />
+      <Card style={{ gap: spacing.sm }} testID={`${testID}-loading`} accessibilityLabel="Loading from Wikipedia">
+        <View style={styles.articleHead}>
+          <Skeleton width={64} height={64} radius={radii.md} />
+          <View style={{ flex: 1, gap: spacing.sm }}><Skeleton width="60%" height={18} /><Skeleton width="40%" height={12} /></View>
+        </View>
+        <Skeleton height={12} /><Skeleton height={12} /><Skeleton width="80%" height={12} />
         <Text style={type.caption}>Loading from Wikipedia…</Text>
       </Card>
     );
@@ -41,7 +46,7 @@ function ArticleCard({ load, onRetry, testID }: { load: Load<WikiSummary>; onRet
   const a = load.data;
   const summary = sentences(a.extract).slice(0, 4).join(' ');
   return (
-    <Card style={{ gap: spacing.md }} testID={testID}>
+    <Reveal><Card style={{ gap: spacing.md }} testID={testID}>
       <View style={styles.articleHead}>
         {a.thumbnail ? <Image source={{ uri: a.thumbnail }} style={styles.thumb} contentFit="cover" accessibilityLabel={`${a.title} illustration`} /> : null}
         <View style={{ flex: 1, gap: 2 }}>
@@ -51,7 +56,7 @@ function ArticleCard({ load, onRetry, testID }: { load: Load<WikiSummary>; onRet
       </View>
       <Text style={type.body} testID={`${testID}-summary`}>{summary}</Text>
       <SourceLink label={`${a.lang === 'simple' ? 'Simple English Wikipedia' : 'Wikipedia'} · ${a.title}`} url={a.url} testID={`${testID}-source`} />
-    </Card>
+    </Card></Reveal>
   );
 }
 
@@ -142,14 +147,14 @@ export default function LearnSubject() {
       ) : null}
       {results.state === 'done' && results.data.length === 0 ? <EmptyState icon={SearchX} title={`No articles found for “${searched}”`} message="Check the spelling or try a simpler word." /> : null}
       {results.state === 'done'
-        ? results.data.map((r) => (
-            <Pressable key={`${r.lang}-${r.key}`} onPress={() => openTopic(r.title)} accessibilityRole="button" accessibilityLabel={`Open ${r.title}`} style={({ pressed }) => [styles.result, pressed && { opacity: 0.85 }]} testID="search-result">
+        ? results.data.map((r, i) => (
+            <Reveal key={`${r.lang}-${r.key}`} index={i}><Pressable onPress={() => openTopic(r.title)} accessibilityRole="button" accessibilityLabel={`Open ${r.title}`} style={({ pressed }) => [styles.result, pressed && { opacity: 0.85 }]} testID="search-result">
               <BookOpen size={18} color={colors.primary} />
               <View style={{ flex: 1 }}>
                 <Text style={type.subheading}>{r.title}</Text>
                 <Text style={type.caption} numberOfLines={2}>{r.description ?? r.excerpt}</Text>
               </View>
-            </Pressable>
+            </Pressable></Reveal>
           ))
         : null}
       <Button label={`Find ${subject} tutors`} icon={Users} variant="secondary" onPress={() => router.push({ pathname: '/tutors', params: { subject } })} testID="find-subject-tutors" />

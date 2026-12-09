@@ -17,6 +17,7 @@ import { dateKeyOf, formatDate, formatTime } from '@/features/schedule/time';
 import { useAppStore } from '@/features/store/AppStore';
 import { formatInr, modeLabel } from '@/features/tutors/filter';
 import { colors, radii, spacing, type } from '@/theme';
+import { PopIn } from '@/components/motion';
 
 export default function BookSession() {
   const { tutorId, slot: preselect } = useLocalSearchParams<{ tutorId: string; slot?: string }>();
@@ -59,7 +60,7 @@ export default function BookSession() {
     return (
       <Screen testID="screen-booking-confirmed" maxWidth={620} header={<AppHeader title="Booking" back={false} />}>
         <Card style={styles.success}>
-          <View style={styles.successIcon}><CheckCircle2 size={56} color={colors.white} /></View>
+          <PopIn style={styles.successIcon}><CheckCircle2 size={56} color={colors.white} /></PopIn>
           <Text style={[type.display, { textAlign: 'center' }]} testID="session-confirmed">Session Confirmed!</Text>
           <Text style={[type.body, { textAlign: 'center', color: colors.textMuted }]}>Your {confirmed.subject} session with {tutor.name} is booked.</Text>
           <View style={styles.receipt}>

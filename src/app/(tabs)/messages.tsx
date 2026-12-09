@@ -8,17 +8,18 @@ import { Screen } from '@/components/Screen';
 import { lastMessage, stamp } from '@/features/chat/rules';
 import { useSnapshot } from '@/features/store/AppStore';
 import { colors, layout, spacing, type } from '@/theme';
+import { Reveal } from '@/components/motion';
 
 export default function Messages() {
   const s = useSnapshot();
   const threads = [...s.threads].sort((a, b) => (lastMessage(s, b.id)?.sentAt ?? '').localeCompare(lastMessage(s, a.id)?.sentAt ?? ''));
   return (
     <Screen testID="screen-messages" maxWidth={layout.maxForm + 240} header={<AppHeader title="Messages" subtitle="Chat with your tutors" back={false} right={<DemoBadge label="Demo chat" />} />}>
-      {threads.map((th) => {
+      {threads.map((th, i) => {
         const tutor = s.tutors.find((t) => t.id === th.tutorId)!;
         const last = lastMessage(s, th.id);
         return (
-          <Card key={th.id} onPress={() => router.push(`/chat/${th.id}`)} accessibilityLabel={`Conversation with ${tutor.name}. ${th.online ? 'Online, demo status.' : 'Offline.'} Last message: ${last?.text ?? ''}`} testID={`thread-${th.id}`} style={styles.row}>
+          <Reveal key={th.id} index={i}><Card onPress={() => router.push(`/chat/${th.id}`)} accessibilityLabel={`Conversation with ${tutor.name}. ${th.online ? 'Online, demo status.' : 'Offline.'} Last message: ${last?.text ?? ''}`} testID={`thread-${th.id}`} style={styles.row}>
             <Avatar portrait={tutor.portrait} name={tutor.name} size={56} online={th.online} />
             <View style={styles.text}>
               <View style={styles.titleRow}>
@@ -28,7 +29,7 @@ export default function Messages() {
               <Text style={[type.caption, { color: th.online ? colors.online : colors.textSubtle }]}>{th.online ? 'Online · demo status' : 'Offline'} · {tutor.subjects[0]}</Text>
               <Text style={[type.body, { color: colors.textMuted }]} numberOfLines={1}>{last ? `${last.from === 'me' ? 'You: ' : ''}${last.text}` : 'Start the conversation'}</Text>
             </View>
-          </Card>
+          </Card></Reveal>
         );
       })}
       <Text style={[type.caption, { textAlign: 'center' }]}>Sample conversations are demo data stored on this device.</Text>

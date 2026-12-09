@@ -18,6 +18,7 @@ import { formatDateTime } from '@/features/schedule/time';
 import { useAppStore } from '@/features/store/AppStore';
 import { modeLabel } from '@/features/tutors/filter';
 import { spacing, type } from '@/theme';
+import { Reveal } from '@/components/motion';
 
 type Tab = 'upcoming' | 'completed';
 
@@ -97,11 +98,11 @@ export default function Bookings() {
         />
       ) : (
         <View style={styles.grid}>
-          {list.map((b) => {
+          {list.map((b, i) => {
             const tutor = s.tutors.find((t) => t.id === b.tutorId);
             if (!tutor) return null;
             return (
-              <View key={b.id} style={{ flexBasis: columns > 1 ? '50%' : '100%', padding: spacing.xs }}>
+              <Reveal key={b.id} index={i} style={{ flexBasis: columns > 1 ? '50%' : '100%', padding: spacing.xs }}>
                 <BookingCard
                   booking={b}
                   tutor={tutor}
@@ -111,7 +112,7 @@ export default function Bookings() {
                   onComplete={() => doComplete(b)}
                   completing={busy === b.id}
                 />
-              </View>
+              </Reveal>
             );
           })}
         </View>

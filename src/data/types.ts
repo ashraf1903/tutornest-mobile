@@ -123,4 +123,90 @@ export interface Snapshot {
   reviews: Review[];
   progress: Progress;
   teachingSessions: TeachingSession[];
+  dashboard: DashboardData;
+}
+
+export interface Homework {
+  id: string;
+  subject: string;
+  title: string;
+  /** ISO due time (IST). */
+  due: string;
+  done: boolean;
+}
+
+export type ActivityKind = 'class' | 'review' | 'message' | 'homework' | 'badge' | 'payment';
+
+export interface ActivityItem {
+  id: string;
+  kind: ActivityKind;
+  text: string;
+  at: string;
+}
+
+export type BadgeIcon = 'flame' | 'star' | 'trophy' | 'book' | 'target' | 'zap';
+
+export interface Badge {
+  id: string;
+  label: string;
+  caption: string;
+  icon: BadgeIcon;
+  earned: boolean;
+}
+
+export interface LearnerStats {
+  childName: string;
+  childClass: string;
+  streakDays: number;
+  xp: number;
+  level: number;
+  nextLevelXp: number;
+  classesThisMonth: number;
+  hoursThisMonth: number;
+  spendThisMonthInr: number;
+  weeklyMinutes: { label: string; minutes: number }[];
+  subjectScores: { subject: string; percent: number }[];
+  goals: { id: string; label: string; done: boolean }[];
+  badges: Badge[];
+}
+
+export interface TutorStudent {
+  id: string;
+  name: string;
+  className: string;
+  subject: string;
+  progress: number;
+  sessions: number;
+}
+
+export interface TutorStats {
+  earningsThisMonthInr: number;
+  pendingPayoutInr: number;
+  sessionsThisMonth: number;
+  hoursThisMonth: number;
+  rating: number;
+  responseRate: number;
+  repeatStudentRate: number;
+  weeklyEarnings: { label: string; amount: number }[];
+  students: TutorStudent[];
+}
+
+export interface BookingRequest {
+  id: string;
+  parentName: string;
+  studentName: string;
+  className: string;
+  subject: string;
+  mode: Mode;
+  start: string;
+  priceInr: number;
+  status: 'pending' | 'accepted' | 'declined';
+}
+
+export interface DashboardData {
+  homework: Homework[];
+  activity: ActivityItem[];
+  learner: LearnerStats;
+  tutor: TutorStats;
+  requests: BookingRequest[];
 }

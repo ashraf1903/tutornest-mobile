@@ -1,8 +1,8 @@
 import { addDays, istDateKey, istIso, weekdayOf } from '@/features/schedule/time';
-import type { Booking, Message, Progress, Review, Slot, Snapshot, TeachingSession, Thread, Tutor } from './types';
+import type { Booking, DashboardData, Message, Progress, Review, Slot, Snapshot, TeachingSession, Thread, Tutor } from './types';
 
 /** Bump when the snapshot shape changes; older snapshots are re-seeded. */
-export const SNAPSHOT_VERSION = 1;
+export const SNAPSHOT_VERSION = 2;
 
 export const SUBJECTS = ['Mathematics', 'Science', 'English', 'Tamil', 'Social Studies', 'Computer Science'] as const;
 
@@ -264,6 +264,87 @@ export function createSeedSnapshot(now: Date = new Date()): Snapshot {
     { id: 'ts-2', studentName: 'Nila Prakash', className: 'Class 9', subject: 'Mathematics', start: istIso(addDays(today, 2), '16:30'), durationMin: 60, mode: 'home' },
   ];
 
+  const dashboard: DashboardData = {
+    homework: [
+      { id: 'hw-1', subject: 'Mathematics', title: 'Fractions worksheet (Q1–10)', due: istIso(addDays(today, 1), '19:00'), done: false },
+      { id: 'hw-2', subject: 'Science', title: 'Label the plant cell diagram', due: istIso(addDays(today, 2), '18:00'), done: false },
+      { id: 'hw-3', subject: 'English', title: 'Write a 100-word story', due: istIso(addDays(today, 4), '20:00'), done: false },
+      { id: 'hw-4', subject: 'Mathematics', title: 'Revise algebra basics', due: istIso(addDays(today, -1), '19:00'), done: true },
+    ],
+    activity: [
+      { id: 'ac-1', kind: 'message', text: 'Priya Sharma sent a message about fractions', at: at(1, '18:07') },
+      { id: 'ac-2', kind: 'class', text: 'Science class with Arjun Ravi completed', at: at(3, '18:30') },
+      { id: 'ac-3', kind: 'badge', text: 'Kavin earned the “6-day streak” badge', at: at(0, '08:15') },
+      { id: 'ac-4', kind: 'homework', text: 'Algebra revision marked done', at: at(1, '20:40') },
+      { id: 'ac-5', kind: 'payment', text: 'Demo payment of ₹750 for home visit', at: at(4, '17:00') },
+      { id: 'ac-6', kind: 'review', text: 'New 5★ review on Priya Sharma’s profile', at: at(5, '21:10') },
+    ],
+    learner: {
+      childName: 'Kavin',
+      childClass: 'Class 8',
+      streakDays: 6,
+      xp: 1240,
+      level: 4,
+      nextLevelXp: 1500,
+      classesThisMonth: 12,
+      hoursThisMonth: 14.5,
+      spendThisMonthInr: 7200,
+      weeklyMinutes: [
+        { label: 'Mon', minutes: 45 },
+        { label: 'Tue', minutes: 60 },
+        { label: 'Wed', minutes: 30 },
+        { label: 'Thu', minutes: 75 },
+        { label: 'Fri', minutes: 50 },
+        { label: 'Sat', minutes: 90 },
+        { label: 'Sun', minutes: 20 },
+      ],
+      subjectScores: [
+        { subject: 'Mathematics', percent: 88 },
+        { subject: 'Science', percent: 84 },
+        { subject: 'English', percent: 76 },
+        { subject: 'Social Studies', percent: 71 },
+      ],
+      goals: [
+        { id: 'g-1', label: 'Finish the fractions worksheet', done: false },
+        { id: 'g-2', label: 'Read for 20 minutes', done: true },
+        { id: 'g-3', label: 'Revise 10 science words', done: false },
+      ],
+      badges: [
+        { id: 'b-1', label: '6-day streak', caption: 'Studied 6 days in a row', icon: 'flame', earned: true },
+        { id: 'b-2', label: 'Fraction pro', caption: '90% in fractions', icon: 'target', earned: true },
+        { id: 'b-3', label: 'First review', caption: 'Rated a tutor', icon: 'star', earned: true },
+        { id: 'b-4', label: 'Bookworm', caption: 'Read 10 stories', icon: 'book', earned: false },
+        { id: 'b-5', label: 'Quick learner', caption: '5 classes in a week', icon: 'zap', earned: false },
+        { id: 'b-6', label: 'Top of class', caption: 'Score 95% overall', icon: 'trophy', earned: false },
+      ],
+    },
+    tutor: {
+      earningsThisMonthInr: 42600,
+      pendingPayoutInr: 8400,
+      sessionsThisMonth: 36,
+      hoursThisMonth: 41,
+      rating: 4.9,
+      responseRate: 98,
+      repeatStudentRate: 83,
+      weeklyEarnings: [
+        { label: 'Wk 1', amount: 8800 },
+        { label: 'Wk 2', amount: 10400 },
+        { label: 'Wk 3', amount: 11200 },
+        { label: 'Wk 4', amount: 12200 },
+      ],
+      students: [
+        { id: 'st-1', name: 'Kavin Kumar', className: 'Class 8', subject: 'Science', progress: 84, sessions: 9 },
+        { id: 'st-2', name: 'Nila Prakash', className: 'Class 9', subject: 'Mathematics', progress: 72, sessions: 6 },
+        { id: 'st-3', name: 'Aarav Menon', className: 'Class 10', subject: 'Physics', progress: 91, sessions: 14 },
+        { id: 'st-4', name: 'Fathima Rizwan', className: 'Class 7', subject: 'Science', progress: 65, sessions: 4 },
+      ],
+    },
+    requests: [
+      { id: 'rq-1', parentName: 'Deepa S.', studentName: 'Harini', className: 'Class 9', subject: 'Mathematics', mode: 'online', start: istIso(addDays(today, 3), '17:00'), priceInr: 600, status: 'pending' },
+      { id: 'rq-2', parentName: 'Rafiq A.', studentName: 'Imran', className: 'Class 8', subject: 'Science', mode: 'home', start: istIso(addDays(today, 4), '18:30'), priceInr: 800, status: 'pending' },
+    ],
+  };
+
   return {
     version: SNAPSHOT_VERSION,
     demoStartDate: today,
@@ -276,5 +357,6 @@ export function createSeedSnapshot(now: Date = new Date()): Snapshot {
     reviews,
     progress,
     teachingSessions,
+    dashboard,
   };
 }

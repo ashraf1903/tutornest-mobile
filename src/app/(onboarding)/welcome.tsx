@@ -2,13 +2,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { ArrowRight, BookOpenCheck, GraduationCap, type LucideIcon, Users } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Logo, TAGLINE } from '@/components/Logo';
 import { useResponsive } from '@/components/useResponsive';
 import type { Role } from '@/data/types';
 import { colors, gradients, radii, shadow, spacing, type } from '@/theme';
+import { PopIn, PressableScale, Reveal } from '@/components/motion';
 
 const ROLES: { role: Role; title: string; caption: string; icon: LucideIcon }[] = [
   { role: 'parent', title: 'I am a Parent', caption: 'Find trusted tutors and track my child’s progress', icon: Users },
@@ -39,7 +40,7 @@ export default function Welcome() {
     <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.hero, isWide && styles.heroWide, compact && styles.heroCompact]}>
       <View style={styles.heroBubble} />
       <View style={[styles.heroBubble, styles.heroBubble2]} />
-      <View style={[styles.logoTile, compact && styles.logoTileCompact]}><Logo size={isWide ? 132 : compact ? 64 : 104} direction="column" showTagline={false} /></View>
+      <PopIn style={[styles.logoTile, compact && styles.logoTileCompact]}><Logo size={isWide ? 132 : compact ? 64 : 104} direction="column" showTagline={false} /></PopIn>
       {!compact ? <Text style={[type.display, styles.heroTitle]}>Welcome to TutorNest</Text> : null}
       <Text style={[type.heading, styles.heroTag]}>{TAGLINE}</Text>
       {!compact ? <Text style={[type.body, styles.heroBody]}>Trusted home and online tutors for Classes 1–12, with booking, classes, chat and progress in one place.</Text> : null}
@@ -50,22 +51,23 @@ export default function Welcome() {
   );
 
   const roles = (
-    <View style={styles.roles} onLayout={(e) => (rolesY.current = e.nativeEvent.layout.y)} testID="role-section">
+    <Reveal style={styles.rolesWrap}><View style={styles.roles} onLayout={(e) => (rolesY.current = e.nativeEvent.layout.y)} testID="role-section">
       <Text style={type.title} accessibilityRole="header">Choose your role</Text>
       <Text style={[type.body, { color: colors.textMuted }]}>Sign up as a Parent, Student or Tutor. You can edit your profile later.</Text>
       <View accessibilityRole="radiogroup" style={styles.roleList}>
-        {ROLES.map(({ role: r, title, caption, icon: Icon }) => {
+        {ROLES.map(({ role: r, title, caption, icon: Icon }, i) => {
           const selected = role === r;
           return (
-            <Pressable
-              key={r}
+            <Reveal key={r} index={i + 1}>
+            <PressableScale
+              scaleTo={0.98}
               onPress={() => { setRole(r); setStarted(true); }}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               accessibilityLabel={title}
               accessibilityHint={caption}
               testID={`role-${r}`}
-              style={({ pressed }) => [styles.roleCard, selected && styles.roleSelected, pressed && { opacity: 0.9 }]}
+              style={[styles.roleCard, selected && styles.roleSelected]}
             >
               <View style={[styles.roleIcon, selected && { backgroundColor: colors.primary }]}>
                 <Icon size={26} color={selected ? colors.white : colors.primary} />
@@ -75,7 +77,8 @@ export default function Welcome() {
                 <Text style={type.caption}>{caption}</Text>
               </View>
               <View style={[styles.radio, selected && styles.radioOn]}>{selected ? <View style={styles.radioDot} /> : null}</View>
-            </Pressable>
+            </PressableScale>
+            </Reveal>
           );
         })}
       </View>
@@ -87,7 +90,7 @@ export default function Welcome() {
         testID="continue-role"
       />
       <Text style={[type.caption, { textAlign: 'center' }]}>Demo app · all data stays on this device</Text>
-    </View>
+    </View></Reveal>
   );
 
   return (
@@ -122,7 +125,8 @@ const styles = StyleSheet.create({
   heroTag: { color: colors.lavender, textAlign: 'center' },
   heroBody: { color: colors.lavender, textAlign: 'center', maxWidth: 400 },
   heroBtn: { alignSelf: 'stretch', marginTop: spacing.sm },
-  roles: { gap: spacing.md, justifyContent: 'center', flex: 1 },
+  rolesWrap: { flex: 1, justifyContent: 'center' },
+  roles: { gap: spacing.md },
   roleList: { gap: spacing.md },
   roleCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, minHeight: 80, borderRadius: radii.xl, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.border, ...shadow.card },
   roleSelected: { borderColor: colors.primary, backgroundColor: '#FBFAFF' },

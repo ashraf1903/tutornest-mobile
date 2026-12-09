@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { LucideIcon } from 'lucide-react-native';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PressableScale } from './motion';
 import { colors, gradients, radii, spacing, touch, type } from '@/theme';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -28,14 +29,15 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, loadin
     </View>
   );
   return (
-    <Pressable
+    <PressableScale
       onPress={inactive ? undefined : onPress}
+      disabled={!!inactive}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       testID={testID}
-      style={({ pressed }) => [styles.base, variantStyles[variant], inactive && styles.disabled, pressed && !inactive && styles.pressed, style]}
+      style={[styles.base, variantStyles[variant], inactive && styles.disabled, style]}
     >
       {variant === 'primary' ? (
         <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.gradient}>
@@ -44,7 +46,7 @@ export function Button({ label, onPress, variant = 'primary', icon: Icon, loadin
       ) : (
         content
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -55,7 +57,6 @@ const styles = StyleSheet.create({
   compact: { paddingHorizontal: spacing.md },
   label: { fontSize: 15 },
   disabled: { opacity: 0.5 },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
 });
 
 const variantStyles = StyleSheet.create({

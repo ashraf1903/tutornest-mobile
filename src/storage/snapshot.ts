@@ -16,7 +16,9 @@ function isSnapshot(value: unknown): value is Snapshot {
     Array.isArray(v.threads) &&
     Array.isArray(v.messages) &&
     Array.isArray(v.reviews) &&
-    typeof v.progress === 'object'
+    typeof v.progress === 'object' &&
+    typeof v.dashboard === 'object' &&
+    Array.isArray(v.dashboard?.homework)
   );
 }
 

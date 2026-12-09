@@ -11,6 +11,7 @@ import { threadMessages } from '@/features/chat/rules';
 import { formatShortDate, formatTime } from '@/features/schedule/time';
 import { useAppStore } from '@/features/store/AppStore';
 import { colors, gradients, layout, radii, spacing, touch, type } from '@/theme';
+import Animated, { FadeInLeft, FadeInRight, ReduceMotion } from 'react-native-reanimated';
 
 export default function ChatThread() {
   const { threadId } = useLocalSearchParams<{ threadId: string }>();
@@ -71,7 +72,7 @@ export default function ChatThread() {
                 const showDay = i === 0 || day !== formatShortDate(messages[i - 1].sentAt);
                 const mine = m.from === 'me';
                 return (
-                  <View key={m.id}>
+                  <Animated.View key={m.id} entering={(mine ? FadeInRight : FadeInLeft).duration(300).springify().damping(18).reduceMotion(ReduceMotion.System)}>
                     {showDay ? <Text style={[type.tiny, styles.day]}>{day}</Text> : null}
                     <View style={[styles.msgRow, mine && styles.mine]}>
                       {!mine ? <Avatar portrait={tutor.portrait} name={tutor.name} size={32} /> : null}
@@ -80,7 +81,7 @@ export default function ChatThread() {
                         <Text style={[type.tiny, { color: mine ? colors.lavenderStrong : colors.textSubtle, alignSelf: 'flex-end' }]}>{formatTime(m.sentAt)}</Text>
                       </View>
                     </View>
-                  </View>
+                  </Animated.View>
                 );
               })}
             </View>

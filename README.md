@@ -99,6 +99,15 @@ The original artwork can be regenerated with `npm.cmd run assets` (requires Pyth
 
 Optional: reset, then sign up as a **Student** (learner dashboard) or a **Tutor** (teaching dashboard with a seeded upcoming session).
 
+## Role dashboards and animations
+
+- **Parent dashboard:** child summary with an animated 87% score ring, attendance, homework due and streak; the next class; count-up stats (classes, hours, demo spend, rating); a weekly study-time chart; a homework checklist; subject scores; a recent-activity timeline; and top tutors.
+- **Student dashboard:** XP level with an animated progress bar, a day streak, today's goals checklist, homework, badges (earned and locked), study minutes and subject bars.
+- **Tutor dashboard:** demo earnings and payout, response and repeat-student rates, booking requests to accept or decline (accepted ones join the teaching schedule), upcoming sessions, weekly earnings and a student progress list.
+- Homework, goals and request decisions are saved on the device and survive a restart.
+- **Motion:** sections and list items stagger in, buttons and cards shrink slightly when pressed, numbers count up, bars and rings fill, segmented tabs slide, chat bubbles slide in, the mic pulses while listening, loading uses shimmer skeletons, and success screens pop in. Animations follow the device's *Reduce motion* setting.
+- Planned role flows for Phase 2 and 3 are in [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Live tutor (classroom) and open-source answers
 
 - **Lesson video sound:** the clip has a narrated voice track. Browsers block autoplay with sound, so the video starts muted. Tap **Tap for sound** on the video to hear it.

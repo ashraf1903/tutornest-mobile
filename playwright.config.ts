@@ -23,7 +23,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: false, hasTouch: true } },
-    { name: 'laptop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 820 } }, testMatch: /(responsive|live-tutor|explore-learn)\.spec\.ts/ },
+    { name: 'laptop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 820 } }, testMatch: /(responsive|live-tutor|explore-learn|dashboards)\.spec\.ts/ },
   ],
   webServer: process.env.APP_URL
     ? undefined

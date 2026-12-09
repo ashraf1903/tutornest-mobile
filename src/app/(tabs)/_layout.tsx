@@ -13,6 +13,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: 'shift',
         tabBarPosition: isWide ? 'left' : 'bottom',
         tabBarVariant: isWide ? 'material' : 'uikit',
         tabBarActiveTintColor: colors.primary,

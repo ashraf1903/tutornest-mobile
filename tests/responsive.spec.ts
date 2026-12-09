@@ -14,6 +14,7 @@ test('responsive layout: sidebar tabs on laptop, bottom tabs on phone', async ({
   }
   await page.goto('/tutors');
   const cards = page.locator('[data-testid^="tutor-card-"]').filter({ visible: true });
+  await page.waitForTimeout(1200); // let the staggered entrance animation settle
   const a = (await cards.nth(0).boundingBox())!;
   const b = (await cards.nth(1).boundingBox())!;
   if (info.project.name === 'laptop') expect(Math.abs(a.y - b.y)).toBeLessThan(4); // side by side
