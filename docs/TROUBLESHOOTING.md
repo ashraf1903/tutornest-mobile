@@ -354,6 +354,33 @@ New-NetFirewallRule -DisplayName "Expo Metro 8081" -Direction Inbound -Protocol 
 - **Why:** the GitHub account you're signed in with can't write to that repository.
 - **Fix:** sign in with the owner's account, or ask the owner to add you under **Settings → Collaborators**. To switch accounts, open **Credential Manager → Windows Credentials**, remove the `git:https://github.com` entry, and push again (a sign-in window opens).
 
+### Bundle clone fails: does not appear to be a git repository
+
+What you see when cloning `tutornest-mobile.bundle`:
+
+```text
+fatal: 'C:\Users\…\Downloads\tutornest-mobile.bundle' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+```
+
+Then `Set-Location : Cannot find path '…\tutornest-mobile-git'` and `fatal: not a git repository` for the next commands.
+
+- **Why:** there is no bundle file at that path. It wasn't downloaded yet, it was deleted, it is still downloading, or the browser saved it under another name (for example `tutornest-mobile (1).bundle`). The later errors happen only because the clone didn't run.
+- **Fix:** download the bundle again, then let PowerShell find the newest one and clone it:
+
+```powershell
+$bundle = Get-ChildItem "$env:USERPROFILE\Downloads\tutornest-mobile*.bundle" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+```
+
+```powershell
+git clone $bundle.FullName tutornest-mobile-git
+```
+
+  If the first command finds nothing, press `Ctrl+J` in the browser to see where the file was saved.
+
 ### ! [rejected] main -> main (fetch first) / Updates were rejected because the remote contains work that you do not have locally
 
 - **Why:** the GitHub repository already has commits (for example, a README created on GitHub).

@@ -8,7 +8,7 @@ You need [Git](INSTALLATION.md#1-what-you-need) and a GitHub account that can **
 
 Use the `tutornest-mobile.bundle` file. It contains every commit with its detailed description.
 
-1. Put `tutornest-mobile.bundle` in your **Downloads** folder.
+1. Download `tutornest-mobile.bundle` into your **Downloads** folder. Browsers may save repeat downloads as `tutornest-mobile (1).bundle`; that's fine, the commands below pick the newest one.
 2. In PowerShell:
 
 ```powershell
@@ -16,7 +16,17 @@ Set-Location 'C:\Users\Finstein-Emp\Documents\ChatGPT\ai teacher'
 ```
 
 ```powershell
-git clone "$env:USERPROFILE\Downloads\tutornest-mobile.bundle" tutornest-mobile-git
+$bundle = Get-ChildItem "$env:USERPROFILE\Downloads\tutornest-mobile*.bundle" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+```
+
+```powershell
+$bundle | Select-Object Name, Length
+```
+
+If nothing is printed, the bundle isn't in Downloads yet. Press `Ctrl+J` in the browser to see where it was saved.
+
+```powershell
+git clone $bundle.FullName tutornest-mobile-git
 ```
 
 ```powershell
