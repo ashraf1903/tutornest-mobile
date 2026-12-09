@@ -46,3 +46,6 @@ example
 /test-results/
 /playwright-report/
 /blob-report/
+
+# local source archive for download
+/tutornest-mobile-source.zip
