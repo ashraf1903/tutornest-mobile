@@ -6,6 +6,27 @@ The app starts with seeded demo data and needs **no accounts, API keys or server
 
 ![TutorNest workflow board](presentation/tutornest-workflow-board.png)
 
+## Documentation
+
+| Guide | What's inside |
+| --- | --- |
+| [Installation](docs/INSTALLATION.md) | What to install (Git, Node.js, Expo Go…), setup, running on a phone and a laptop, updating from a ZIP, tests |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Every known error message with its cause and fix (Windows, npm, Expo, phone connection, voice, Wikipedia, Git) |
+| [Features](docs/FEATURES.md) | All features by area, with a feature-by-role table |
+| [User flows](docs/USER_FLOWS.md) | Step-by-step journeys for Parent, Student and Tutor, edge cases, demo order (with diagrams) |
+| [Tech stack](docs/TECH_STACK.md) | Frontend, the "backend" (local data + Wikipedia), every package and why it's used |
+| [Enhancements](docs/ENHANCEMENTS.md) | What changed in each release and planned improvements |
+| [Roadmap](docs/ROADMAP.md) | Phase 2 and 3 role flows: which flow fits which role |
+| [GitHub](docs/GITHUB.md) | How to push, repository description and topics |
+
+## Tech stack at a glance
+
+- **Frontend:** Expo SDK 58, React Native 0.88, React 19, TypeScript (strict), Expo Router (file-based navigation), React Native Web (browser), Reanimated 4 (animations), react-native-svg and Lucide (charts and icons), Expo modules for video, speech, images and photos.
+- **Backend:** none yet. This is a local-first demo: data is stored on the device with AsyncStorage, business rules run in the app (`src/features/*/rules.ts`), and the only online service is the public Wikipedia API for tutor answers and learning pages. A real backend (accounts, database, payments, live video) is planned for Phase 3.
+- **Testing and tools:** Playwright (37 end-to-end tests on phone and laptop sizes), ESLint, TypeScript, Node.js scripts, Python and ffmpeg (lesson video).
+
+Details and the full package list: [docs/TECH_STACK.md](docs/TECH_STACK.md).
+
 ## Deliverables
 
 | File | What it is |
