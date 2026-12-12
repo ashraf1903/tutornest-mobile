@@ -6,7 +6,7 @@ const snap = (page: import('@playwright/test').Page) => page.evaluate(() => JSON
 test('parent dashboard: rich data, homework toggle persists after refresh', async ({ page }) => {
   await onboard(page, 'parent');
   await expect(tid(page, 'child-hero')).toContainText('Kavin · Class 8');
-  await expect(tid(page, 'next-class')).toBeVisible();
+  await expect(tid(page, 'next-class')).toContainText('Book a class to see your next session here.');
   await expect(tid(page, 'stat-classes')).toHaveAttribute('aria-label', 'Classes this month: 12');
   await expect(tid(page, 'weekly-minutes')).toHaveAttribute('aria-label', /Sat 90m/);
   await expect(tid(page, 'activity-feed')).toContainText('Priya Sharma sent a message about fractions');
@@ -21,6 +21,7 @@ test('parent dashboard: rich data, homework toggle persists after refresh', asyn
 
 test('student dashboard: XP, streak, goals and badges', async ({ page }) => {
   await onboard(page, 'student');
+  await expect(tid(page, 'next-class')).toContainText('Book a class to see your next session here.');
   await expect(tid(page, 'student-hero')).toContainText('1,240 XP');
   await expect(tid(page, 'student-hero')).toContainText('DAY STREAK');
   await expect(tid(page, 'goals-panel')).toContainText('1/3 done');

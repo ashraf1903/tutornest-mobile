@@ -14,8 +14,7 @@ test('reschedule moves the booking and releases the old slot; cancel releases th
   await tid(page, 'reschedule-bk-seed-upcoming').click();
   const sheet = tid(page, 'reschedule-sheet');
   await expect(sheet).toBeVisible();
-  const dates = sheet.locator('[data-testid^="date-"]:not([aria-disabled="true"])');
-  await dates.nth(2).click();
+  await sheet.getByRole('button', { name: /\d+ slots available$/ }).first().click();
   await sheet.locator('[data-testid^="slot-"]').first().click();
   await tid(page, 'confirm-reschedule').click();
   await expect(page.getByText(/Rescheduled to/)).toBeVisible();
@@ -50,7 +49,9 @@ test('reschedule to a slot that was taken keeps the original reservation', async
   await tid(page, 'tab-bookings').click();
   await tid(page, 'reschedule-bk-seed-upcoming').click();
   const sheet = tid(page, 'reschedule-sheet');
-  await sheet.locator('[data-testid^="date-"]:not([aria-disabled="true"])').nth(1).click();
+  const dateButton = sheet.getByRole('button', { name: /[2-9] slots available$/ }).first();
+  const dateId = (await dateButton.getAttribute('data-testid'))!;
+  await dateButton.click();
   const slotButton = sheet.locator('[data-testid^="slot-"]').first();
   const slotId = (await slotButton.getAttribute('data-testid'))!.replace('slot-', '');
   await slotButton.click();
@@ -64,6 +65,7 @@ test('reschedule to a slot that was taken keeps the original reservation', async
   await page.reload();
   await tid(page, 'reschedule-bk-seed-upcoming').click();
   const sheet2 = tid(page, 'reschedule-sheet');
+  await sheet2.getByTestId(dateId).click();
   await expect(sheet2.locator(`[data-testid="slot-${slotId}"]`)).toHaveCount(0);
   await page.keyboard.press('Escape');
   const after = await snapshot(page);

@@ -287,8 +287,8 @@ New-NetFirewallRule -DisplayName "Expo Metro 8081" -Direction Inbound -Protocol 
 
 ### No sound from the lesson video
 
-- **Why:** browsers block autoplay with sound, so the lesson starts muted.
-- **Fix:** tap **Tap for sound** on the top-left of the video and check the device volume. When you start talking with the tutor, the video pauses so two voices don't overlap.
+- Tap **Play lesson** to start the recording with narration. If you muted the recording, tap **Unmute** and check the device volume.
+- Starting the tutor conversation pauses the recording. Tap **Play lesson** again to resume it.
 
 ### I can't hear the tutor / "Your browser blocked the tutor's voice."
 

@@ -12,5 +12,3 @@ export const portraits: Record<PortraitKey, number> = {
 };
 
 export const logo: number = require('../../assets/brand/logo.png');
-export const lessonVideo: number = require('../../assets/lessons/fractions-lesson.mp4');
-export const lessonPoster: number = require('../../assets/lessons/fractions-poster.jpg');

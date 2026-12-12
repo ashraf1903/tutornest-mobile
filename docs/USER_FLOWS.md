@@ -21,7 +21,7 @@ flowchart TD
     OK --> CLS["Demo classroom + live tutor"]
     OK --> BK
     BK --> CLS
-    CLS -->|End Call| RV["Rate and Review"]
+    CLS -->|Finish class| RV["Rate and Review"]
     RV --> TD
     EX --> LRN["Subject learning page - Wikipedia"]
     LRN --> FT
@@ -89,16 +89,16 @@ sequenceDiagram
 ```
 
 1. From **Session Confirmed!**, **Bookings → Join class**, or **Home → Join class**, open the demo classroom.
-2. Optional: tap **Tap for sound** to hear the narrated lesson.
+2. Tap **Play lesson** to hear the recorded lesson for the booked subject.
 3. Tap **Start talking with Priya**. The lesson pauses and Priya introduces herself.
 4. Say your name, or type it if the mic isn't available.
 5. Ask a lesson question, then follow-ups: *tell me more*, *give an example*, *say it more simply*.
 6. Tap a **source link** to open the Wikipedia article.
-7. Use the **mic**, **camera** and **lesson** toggles as needed.
+7. Use the tutor’s microphone button to speak, or type in the conversation.
 
 ### P4. End the class and review
 
-1. Tap **End Call → End class**. The booking becomes **Completed**.
+1. Tap **Finish class → End class**. The booking becomes **Completed**.
 2. **Session Completed!** opens. Tap 1–5 stars, write an optional review, tap **Submit**.
 3. Tap **See Priya's reviews**. Your review is at the top and the count is now 121.
 
@@ -200,7 +200,7 @@ flowchart LR
 | Microphone permission denied | Banner explains it; a text box lets the learner type; the conversation continues |
 | Browser has no speech recognition (or Android Expo Go) | Typing mode with a tip to use the keyboard's 🎤 key |
 | Browser blocks the tutor's voice | **Enable sound** button replays the last reply |
-| Lesson video can't autoplay with sound | Starts muted with a **Tap for sound** button |
+| Lesson video waits for playback | Tap **Play lesson** to start with sound |
 | Wikipedia offline or rate-limited | Honest message ("I won't guess") and **Try again**; no source link shown |
 | Topic not found or ambiguous | Tutor asks to rephrase; Explore shows "No articles found" |
 | Slot booked or passed while choosing | Booking or reschedule is refused with a clear message; the original slot stays reserved |
@@ -214,8 +214,8 @@ flowchart LR
 1. **Welcome → Get Started → Parent → Save Profile** (show the logo, the role choice and the animated dashboard).
 2. **Find a Tutor:** filter by Class and Mode → **Priya Sharma** → Reviews tab.
 3. **Book a Session:** calendar → time → Online → **Pay & Confirm** (point out the Demo payment label) → **Session Confirmed!**
-4. **Open demo classroom:** **Tap for sound** → **Start talking with Priya** → say your name → "What is a fraction?" → "Tell me more" → open the source link.
-5. **End Call → Rate & Review** → 5 stars → Submit → show the review on Priya's profile.
+4. **Open demo classroom → Play lesson → Start talking with Priya**. Say your name, ask "What is a fraction?" and "Tell me more", then open the source link.
+5. **Finish class → Rate & Review** → 5 stars → Submit → show the review on Priya's profile.
 6. **Bookings:** Reschedule and Cancel (with confirmation).
 7. **Chat:** send a message, refresh, it's still there.
 8. **Progress:** 87% score, chart.

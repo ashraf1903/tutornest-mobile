@@ -39,11 +39,11 @@ const sourceOf = (s: WikiSummary): SourceLink => ({
 });
 
 /**
- * Live tutor session: the tutor introduces themself, asks the learner’s name, remembers it,
+ * Tutor demo: the tutor introduces themself, asks the learner’s name, remembers it,
  * and answers lesson questions from Wikipedia. The microphone is never open while the tutor
  * is speaking, so the tutor does not hear its own voice.
  */
-export function useTutorConversation(tutorFirstName: string) {
+export function useTutorConversation(tutorFirstName: string, subject: string) {
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [status, setStatus] = useState<TutorStatus>('idle');
   const [interim, setInterim] = useState('');
@@ -57,6 +57,8 @@ export function useTutorConversation(tutorFirstName: string) {
   const recognizer = useRef<Recognizer | null>(null);
   const handleRef = useRef<(text: string) => Promise<void>>(async () => undefined);
   const cancelSpeech = useRef<(() => void) | null>(null);
+  const listenTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const voicePaused = useRef(false);
   const lastSpoken = useRef<string>('');
   const alive = useRef(true);
   const [learnerName, setLearnerName] = useState<string | null>(null);
@@ -72,6 +74,7 @@ export function useTutorConversation(tutorFirstName: string) {
     recognizer.current = createRecognizer();
     return () => {
       alive.current = false;
+      clearTimeout(listenTimer.current);
       cancelSpeech.current?.();
       recognizer.current?.stop();
       stopSpeaking();
@@ -81,6 +84,8 @@ export function useTutorConversation(tutorFirstName: string) {
   const listen = useCallback(() => {
     const rec = recognizer.current;
     if (!rec || micStateRef.current === 'denied' || micStateRef.current === 'unsupported') return;
+    clearTimeout(listenTimer.current);
+    voicePaused.current = false;
     cancelSpeech.current?.(); // barge-in: stop talking before opening the mic
     setInterim('');
     setStatus('listening');
@@ -104,12 +109,20 @@ export function useTutorConversation(tutorFirstName: string) {
     });
   }, []);
 
+  const queueListening = useCallback(() => {
+    clearTimeout(listenTimer.current);
+    listenTimer.current = setTimeout(() => {
+      if (alive.current && !voicePaused.current && autoListenRef.current) listen();
+    }, 350);
+  }, [listen]);
+
   const say = useCallback(
     (text: string, extra?: Partial<ChatLine>) => {
       setLines((l) => [...l, { id: nextId(), from: 'tutor', text, ...extra }]);
       lastSpoken.current = text;
+      clearTimeout(listenTimer.current);
       recognizer.current?.stop();
-      if (!voiceSupported) {
+      if (!voiceSupported || voicePaused.current) {
         setStatus('idle');
         return;
       }
@@ -120,7 +133,7 @@ export function useTutorConversation(tutorFirstName: string) {
           if (!alive.current) return;
           cancelSpeech.current = null;
           setStatus('idle');
-          if (autoListenRef.current && micStateRef.current !== 'denied' && micStateRef.current !== 'unsupported') setTimeout(() => alive.current && listen(), 350);
+          queueListening();
         },
         onBlocked: () => {
           if (!alive.current) return;
@@ -130,7 +143,7 @@ export function useTutorConversation(tutorFirstName: string) {
         },
       });
     },
-    [listen, voiceSupported],
+    [queueListening, voiceSupported],
   );
 
   const answerTopic = useCallback(
@@ -221,7 +234,7 @@ export function useTutorConversation(tutorFirstName: string) {
         m.learnerName = name;
         m.stage = 'chatting';
         setLearnerName(name);
-        say(`Nice to meet you, ${name}. What would you like to learn today? You can ask me about fractions from our lesson, or anything from your subjects.`);
+        say(`Nice to meet you, ${name}. What would you like to learn today? You can ask me about your ${subject} class.`);
         return;
       }
 
@@ -264,7 +277,7 @@ export function useTutorConversation(tutorFirstName: string) {
           say(`Could you say that another way, ${name}? Try a question like “What is gravity?”.`);
       }
     },
-    [say, followUp, answerTopic],
+    [say, followUp, answerTopic, subject],
   );
 
   useEffect(() => {
@@ -274,6 +287,7 @@ export function useTutorConversation(tutorFirstName: string) {
   /** Must be called from a tap/click so browsers allow audio. */
   const start = useCallback(() => {
     if (started) return;
+    voicePaused.current = false;
     setStarted(true);
     setVoiceBlocked(false);
     say(`Hi, I’m ${tutorFirstName}, your tutor. What should I call you?`);
@@ -281,6 +295,7 @@ export function useTutorConversation(tutorFirstName: string) {
 
   /** Retry audio after the browser blocked it (called from a tap). */
   const enableSound = useCallback(() => {
+    voicePaused.current = false;
     setVoiceBlocked(false);
     if (lastSpoken.current) {
       setStatus('speaking');
@@ -288,15 +303,17 @@ export function useTutorConversation(tutorFirstName: string) {
         onDone: () => {
           if (!alive.current) return;
           setStatus('idle');
-          if (autoListenRef.current && micStateRef.current === 'ready') setTimeout(() => alive.current && listen(), 350);
+          queueListening();
         },
         onBlocked: () => alive.current && (setVoiceBlocked(true), setStatus('idle')),
       });
     }
-  }, [listen]);
+  }, [queueListening]);
 
   const send = useCallback(
     (text: string) => {
+      clearTimeout(listenTimer.current);
+      voicePaused.current = false;
       recognizer.current?.stop();
       cancelSpeech.current?.();
       void handle(text);
@@ -305,9 +322,12 @@ export function useTutorConversation(tutorFirstName: string) {
   );
 
   const stopAll = useCallback(() => {
+    voicePaused.current = true;
+    clearTimeout(listenTimer.current);
     cancelSpeech.current?.();
     recognizer.current?.stop();
     stopSpeaking();
+    setInterim('');
     setStatus('idle');
   }, []);
 

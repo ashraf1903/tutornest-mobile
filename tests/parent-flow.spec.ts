@@ -67,10 +67,8 @@ test('parent flow: onboarding → search → book → classroom → review', asy
   // Classroom
   await tid(page, 'open-classroom').click();
   await expect(page.getByText('Demo classroom').filter({ visible: true }).first()).toBeVisible();
-  await tid(page, 'toggle-mic').click();
-  await expect(page.getByText('Mic off')).toBeVisible();
-  await tid(page, 'toggle-camera').click();
-  await expect(page.getByText('Camera off').first()).toBeVisible();
+  await expect(tid(page, 'lesson-title')).toHaveText('Adding Fractions');
+  await expect(tid(page, 'toggle-lesson')).toHaveText('Play lesson');
   await tid(page, 'end-call').click();
   await tid(page, 'confirm-ok').click();
 

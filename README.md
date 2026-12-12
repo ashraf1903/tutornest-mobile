@@ -23,7 +23,7 @@ The app starts with seeded demo data and needs **no accounts, API keys or server
 
 - **Frontend:** Expo SDK 58, React Native 0.88, React 19, TypeScript (strict), Expo Router (file-based navigation), React Native Web (browser), Reanimated 4 (animations), react-native-svg and Lucide (charts and icons), Expo modules for video, speech, images and photos.
 - **Backend:** none yet. This is a local-first demo: data is stored on the device with AsyncStorage, business rules run in the app (`src/features/*/rules.ts`), and the only online service is the public Wikipedia API for tutor answers and learning pages. A real backend (accounts, database, payments, live video) is planned for Phase 3.
-- **Testing and tools:** Playwright (37 end-to-end tests on phone and laptop sizes), ESLint, TypeScript, Node.js scripts, Python and ffmpeg (lesson video).
+- **Testing and tools:** Playwright end-to-end tests on phone and laptop sizes, ESLint, TypeScript, Node.js scripts, Python and ffmpeg for lesson videos.
 
 Details and the full package list: [docs/TECH_STACK.md](docs/TECH_STACK.md).
 
@@ -110,7 +110,7 @@ The original artwork can be regenerated with `npm.cmd run assets` (requires Pyth
 4. **Find a Tutor**: type a subject, then combine the Class and Mode filters. **Reset filters** clears them.
 5. **Priya Sharma**: 4.8 (120 reviews), B.Sc Mathematics, Online and Home Visit, 5 km away. Show the About, Reviews and Slots tabs.
 6. **Book Session**: choose a date and time, pick **Online**, then **Pay & Confirm** (a demo payment that collects no card details). You'll see *Session Confirmed!*
-7. **Open demo classroom**: tap **Tap for sound** to hear the narrated lesson. Then tap **Start talking with Priya**, say (or type) your name, and ask “What is a fraction?”, followed by “Tell me more” and “Give me an example”. Show the Wikipedia source link. Then tap **End Call** and confirm.
+7. **Open demo classroom**: tap **Play lesson** to hear the recorded narration for the booked subject. Then tap **Start talking with Priya**, say or type your name, and ask “What is a fraction?”, followed by “Tell me more” and “Give me an example”. Open the Wikipedia source link, then tap **Finish class** and confirm.
 8. **Rate & Review**: *Session Completed!* Tap 5 stars, write a review and tap **Submit**. Then **See Priya's reviews** to show it on her profile (121 reviews).
 9. **Bookings**: on **Upcoming**, show **Reschedule** (calendar of open slots) and **Cancel** (asks for confirmation). On **Completed**, cancelled sessions show a *Cancelled* status, and completed ones offer **Leave a review**.
 10. **Chat**: open Priya, send a message, refresh or restart the app, and the message is still there.
@@ -131,7 +131,7 @@ Optional: reset, then sign up as a **Student** (learner dashboard) or a **Tutor*
 
 ## Live tutor (classroom) and open-source answers
 
-- **Lesson video sound:** the clip has a narrated voice track. Browsers block autoplay with sound, so the video starts muted. Tap **Tap for sound** on the video to hear it.
+- **Lesson video sound:** tap **Play lesson** to begin the recording with narration. If you muted it, tap **Unmute**.
 - **Talk with the tutor:** tap **Start talking with Priya** (the tap is what allows the browser to play the voice). The tutor introduces herself, asks your name, remembers it for the session, and answers follow-ups such as *tell me more*, *give an example*, *say it more simply* or *what's my name?* without restarting.
 - **Turn-taking:** the mic only opens after the tutor finishes speaking (hands-free mode), so it doesn't pick up its own voice. Tap the mic to interrupt, or turn hands-free off.
 - **Voice input:** works in Chrome and Edge on a laptop (Web Speech API). If mic access is denied or the browser has no speech recognition, a banner explains this and you type instead. **On Android (Expo Go)** the tutor speaks aloud, but Expo Go has no speech-recognition module, so you type your reply. Tap the 🎤 key on the Android keyboard to dictate.

@@ -56,3 +56,50 @@ test('Explore More: rate-limited source shows an honest message', async ({ page 
   await page.goto('/learn/English');
   await expect(tid(page, 'overview-error')).toContainText('too many requests');
 });
+
+test('Tamil Nadu subjects and practice change with class and higher-secondary group', async ({ page }) => {
+  await mockWikipedia(page);
+  await onboard(page);
+  await tid(page, 'explore-more').click();
+  await tid(page, 'curriculum-class-2').click();
+  await expect(tid(page, 'explore-subject-Environmental-Studies')).toBeVisible();
+  await expect(tid(page, 'explore-subject-Science')).toHaveCount(0);
+  await tid(page, 'curriculum-class-3').click();
+  await expect(tid(page, 'explore-subject-Science')).toBeVisible();
+  await expect(tid(page, 'explore-subject-Social-Studies')).toContainText('Social Science');
+  await tid(page, 'curriculum-class-10').click();
+  await expect(tid(page, 'explore-subject-Mathematics')).toContainText('Coordinate geometry');
+  await tid(page, 'curriculum-class-11').click();
+  await expect(tid(page, 'explore-subject-Computer-Science')).toBeVisible();
+  await tid(page, 'curriculum-group-biology').click();
+  await expect(tid(page, 'explore-subject-Biology')).toBeVisible();
+  await expect(tid(page, 'explore-subject-Computer-Science')).toHaveCount(0);
+  await tid(page, 'curriculum-group-commerce').click();
+  await expect(tid(page, 'explore-subject-Accountancy')).toContainText('Journal entries');
+  await expect(tid(page, 'explore-subject-Physics')).toHaveCount(0);
+  await tid(page, 'curriculum-class-12').click();
+  await expect(tid(page, 'explore-subject-Accountancy')).toContainText('Partnership accounts');
+  await tid(page, 'explore-subject-Accountancy').click();
+  await expect(tid(page, 'curriculum-practice')).toContainText('Partnership accounts');
+  await expect(tid(page, 'curriculum-practice').locator('a')).toHaveAttribute('href', 'https://textbookcorp.tn.gov.in/textbook1.php');
+});
+
+test('a Tamil Nadu class and subject carry from Explore into the booked classroom', async ({ page }) => {
+  await mockWikipedia(page);
+  await onboard(page);
+  await tid(page, 'explore-more').click();
+  await tid(page, 'curriculum-class-7').click();
+  await tid(page, 'explore-subject-Science').click();
+  await expect(tid(page, 'curriculum-practice')).toContainText('Heat and temperature');
+  await tid(page, 'find-subject-tutors').click();
+  await tid(page, 'tutor-card-priya-sharma').click();
+  await tid(page, 'book-session').click();
+  await expect(page).toHaveURL(/grade=7/);
+  await tid(page, 'book-mode-online').click();
+  await page.locator('[data-testid^="slot-"]').filter({ visible: true }).first().click();
+  await tid(page, 'pay-confirm').click();
+  await expect(tid(page, 'screen-booking-confirmed')).toContainText('Your Science session');
+  await tid(page, 'open-classroom').click();
+  await expect(tid(page, 'classroom-practice')).toContainText('Class 7 practice');
+  await expect(tid(page, 'classroom-practice')).toContainText('Heat and temperature');
+});

@@ -85,9 +85,9 @@ All three dashboards use two columns on laptops and one column on phones, with a
 
 ## 7. Demo classroom and live voice tutor
 
-- Narrated whiteboard lesson video ("Adding Fractions"). It starts muted because browsers block autoplay; **Tap for sound** turns the sound on.
-- Participant preview, mic and camera toggles, play/pause lesson, live timer, participants list, **End Call** (with confirmation). Ending the class marks the booking completed and opens the review screen.
-- **Talk with the tutor** (Live demo):
+- Recorded lessons match the booked subject. Tap **Play lesson** to begin with narration. Use **Mute** or **Pause lesson** during playback.
+- **Finish class** marks the booking completed after confirmation and opens the review screen.
+- **Talk with the tutor**:
   - The tutor introduces themself by name ("Hi, I'm Priya, your tutor. What should I call you?"), waits for the learner's name and **remembers it** for the session.
   - Answers lesson questions using **Wikipedia** (Simple English first), explained in simple language with **clickable source links**.
   - Follow-ups without restarting: *tell me more*, *give an example*, *say it more simply*, *what's my name?*, *call me …*, thanks and bye.

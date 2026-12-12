@@ -1,4 +1,5 @@
 import type { Booking, Mode, Slot, Snapshot } from '@/data/types';
+import { classBandForGrade, parseGrade } from '@/features/learn/tamil-nadu';
 import { isFuture, nowIso } from '@/features/schedule/time';
 
 export class DemoRuleError extends Error {}
@@ -28,6 +29,7 @@ export interface BookingRequest {
   slotId: string;
   mode: Mode;
   subject: string;
+  grade?: number;
 }
 
 export function bookSession(s: Snapshot, req: BookingRequest, bookingId: string): Snapshot {
@@ -35,6 +37,10 @@ export function bookSession(s: Snapshot, req: BookingRequest, bookingId: string)
   if (!tutor) throw new DemoRuleError('Tutor not found.');
   if (!tutor.modes.includes(req.mode)) throw new DemoRuleError('This tutor does not offer that delivery mode.');
   if (s.bookings.some((b) => b.id === bookingId)) return s; // repeated tap with the same request id
+  if (req.grade !== undefined) {
+    const grade = parseGrade(req.grade);
+    if (!grade || !tutor.classes.includes(classBandForGrade(grade))) throw new DemoRuleError('This tutor does not teach the selected class.');
+  }
   const slot = assertSlotAvailable(s, req.slotId, req.tutorId);
   const booking: Booking = {
     id: bookingId,
@@ -44,6 +50,7 @@ export function bookSession(s: Snapshot, req: BookingRequest, bookingId: string)
     durationMin: slot.durationMin,
     mode: req.mode,
     subject: req.subject,
+    grade: req.grade,
     priceInr: tutor.price[req.mode] ?? 0,
     status: 'upcoming',
     createdAt: nowIso(),
@@ -101,6 +108,13 @@ export function completeBooking(s: Snapshot, bookingId: string): Snapshot {
 
 export function sortUpcoming(bookings: Booking[]): Booking[] {
   return bookings.filter((b) => b.status === 'upcoming').sort((a, b) => a.start.localeCompare(b.start));
+}
+
+export function nextBookedClass(bookings: Booking[], now = new Date()): Booking | undefined {
+  return sortUpcoming(bookings).find((booking) =>
+    !booking.id.startsWith('bk-seed-') &&
+    Date.parse(booking.start) + booking.durationMin * 60_000 > now.getTime()
+  );
 }
 
 export function sortHistory(bookings: Booking[]): Booking[] {

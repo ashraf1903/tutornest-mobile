@@ -12,22 +12,24 @@ import { TutorCard } from '@/components/TutorCard';
 import { useResponsive } from '@/components/useResponsive';
 import { CLASS_BANDS, SUBJECTS } from '@/data/seed';
 import type { ClassBand, Mode } from '@/data/types';
+import { classBandForGrade, parseGrade } from '@/features/learn/tamil-nadu';
 import { useSnapshot } from '@/features/store/AppStore';
 import { DEFAULT_FILTERS, filterTutors, hasActiveFilters, type TutorFilters } from '@/features/tutors/filter';
 import { colors, spacing, type } from '@/theme';
 import { Reveal } from '@/components/motion';
 
 export default function FindTutor() {
-  const { subject } = useLocalSearchParams<{ subject?: string }>();
+  const { subject, grade: requestedGrade } = useLocalSearchParams<{ subject?: string; grade?: string }>();
   const s = useSnapshot();
   const { columns } = useResponsive();
-  const [filters, setFilters] = useState<TutorFilters>({ ...DEFAULT_FILTERS, query: subject ?? '' });
+  const grade = parseGrade(requestedGrade);
+  const classBand = grade ? classBandForGrade(grade) : 'all';
+  const [filters, setFilters] = useState<TutorFilters>({ ...DEFAULT_FILTERS, query: subject ?? '', classBand });
 
-  // Re-apply a subject passed from Explore when the route param changes.
-  const [appliedSubject, setAppliedSubject] = useState(subject);
-  if (subject !== appliedSubject) {
-    setAppliedSubject(subject);
-    if (subject) setFilters((f) => ({ ...f, query: subject }));
+  const [applied, setApplied] = useState({ subject, grade });
+  if (subject !== applied.subject || grade !== applied.grade) {
+    setApplied({ subject, grade });
+    if (subject) setFilters((f) => ({ ...f, query: subject, classBand }));
   }
 
   const results = useMemo(() => filterTutors(s.tutors, filters), [s.tutors, filters]);
@@ -79,7 +81,10 @@ export default function FindTutor() {
         <View style={styles.grid}>
           {results.map((t, i) => (
             <Reveal key={t.id} index={i} style={{ flexBasis: `${100 / columns}%`, padding: spacing.xs }}>
-              <TutorCard tutor={t} onPress={() => router.push(`/tutors/${t.id}`)} />
+              <TutorCard tutor={t} onPress={() => router.push({
+                pathname: '/tutors/[tutorId]',
+                params: { tutorId: t.id, subject: t.subjects.find((name) => name.toLowerCase() === filters.query.trim().toLowerCase()), grade: grade && filters.classBand === classBand ? String(grade) : undefined },
+              })} />
             </Reveal>
           ))}
         </View>

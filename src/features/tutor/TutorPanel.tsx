@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
-import { DemoBadge } from '@/components/Feedback';
 import type { PortraitKey } from '@/data/types';
 import { colors, radii, spacing, touch, type } from '@/theme';
 import { SourceLink } from './SourceLink';
@@ -12,17 +11,18 @@ import Animated, { FadeInLeft, FadeInRight, ReduceMotion } from 'react-native-re
 import { Pulse } from '@/components/motion';
 
 interface Props {
+  subject: string;
   tutorName: string;
   tutorPortrait: PortraitKey;
   learnerPortrait: PortraitKey;
   learnerPhoto: string | null;
-  onStart?: () => void;
+  onInteraction?: () => void;
   stopSignal?: number;
 }
 
-export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerPhoto, onStart, stopSignal }: Props) {
+export function TutorPanel({ subject, tutorName, tutorPortrait, learnerPortrait, learnerPhoto, onInteraction, stopSignal }: Props) {
   const first = tutorName.split(' ')[0];
-  const t = useTutorConversation(first);
+  const t = useTutorConversation(first, subject);
   const [draft, setDraft] = useState('');
   const scroll = useRef<ScrollViewInstance>(null);
   const micUsable = t.micState !== 'denied' && t.micState !== 'unsupported';
@@ -41,6 +41,7 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
     const text = draft.trim();
     if (!text) return;
     setDraft('');
+    onInteraction?.();
     t.send(text);
   };
 
@@ -48,14 +49,13 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
     return (
       <View style={styles.card} testID="tutor-panel">
         <View style={styles.headRow}>
-          <Avatar portrait={tutorPortrait} name={tutorName} size={44} online />
+          <Avatar portrait={tutorPortrait} name={tutorName} size={44} />
           <View style={{ flex: 1 }}>
             <Text style={type.subheading}>Talk with {first}</Text>
-            <Text style={type.caption}>Ask questions out loud. Answers come from Wikipedia.</Text>
+            <Text style={type.caption}>Ask by voice or text. Answers come from Wikipedia.</Text>
           </View>
-          <DemoBadge label="Live demo" tone="amber" />
         </View>
-        <Button label={`Start talking with ${first}`} icon={Volume2} onPress={() => { onStart?.(); t.start(); }} testID="start-tutor" />
+        <Button label={`Start talking with ${first}`} icon={Volume2} onPress={() => { onInteraction?.(); t.start(); }} testID="start-tutor" />
         <Text style={type.caption}>Turn your volume up. Your browser may ask to use the microphone — you can also type.</Text>
       </View>
     );
@@ -67,9 +67,9 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
   return (
     <View style={styles.card} testID="tutor-panel">
       <View style={styles.headRow}>
-        <Avatar portrait={tutorPortrait} name={tutorName} size={40} online />
+        <Avatar portrait={tutorPortrait} name={tutorName} size={40} />
         <View style={{ flex: 1 }}>
-          <Text style={type.subheading}>Live with {first}</Text>
+          <Text style={type.subheading}>Talk with {first}</Text>
           <View style={styles.statusRow} accessibilityLiveRegion="polite">
             {t.status === 'thinking' ? <ActivityIndicator size="small" color={colors.primary} /> : <View style={[styles.dot, t.status === 'listening' && styles.dotLive, t.status === 'speaking' && styles.dotSpeak]} />}
             <Text style={type.caption} testID="tutor-status">{statusText}</Text>
@@ -86,7 +86,7 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
         <View style={styles.banner} testID="sound-blocked">
           <VolumeX size={18} color={colors.warning} />
           <Text style={[type.caption, styles.bannerText]}>Your browser blocked the tutor’s voice.</Text>
-          <Button label="Enable sound" icon={Volume2} compact onPress={t.enableSound} testID="enable-sound" />
+          <Button label="Enable sound" icon={Volume2} compact onPress={() => { onInteraction?.(); t.enableSound(); }} testID="enable-sound" />
         </View>
       ) : null}
       {!t.voiceSupported ? (
@@ -138,7 +138,7 @@ export function TutorPanel({ tutorName, tutorPortrait, learnerPortrait, learnerP
       <View style={styles.composer}>
         {micUsable ? (
           <Pressable
-            onPress={t.status === 'listening' ? t.stopAll : t.listen}
+            onPress={t.status === 'listening' ? t.stopAll : () => { onInteraction?.(); t.listen(); }}
             accessibilityRole="button"
             accessibilityLabel={t.status === 'listening' ? 'Stop listening' : 'Talk to the tutor'}
             testID="tutor-mic"

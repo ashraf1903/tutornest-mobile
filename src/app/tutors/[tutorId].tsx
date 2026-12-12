@@ -21,7 +21,7 @@ import { colors, radii, spacing, type } from '@/theme';
 type Tab = 'about' | 'reviews' | 'slots';
 
 export default function TutorDetails() {
-  const { tutorId, tab: initialTab } = useLocalSearchParams<{ tutorId: string; tab?: string }>();
+  const { tutorId, tab: initialTab, grade, subject } = useLocalSearchParams<{ tutorId: string; tab?: string; grade?: string; subject?: string }>();
   const s = useSnapshot();
   const { isWide } = useResponsive();
   const [tab, setTab] = useState<Tab>(initialTab === 'reviews' || initialTab === 'slots' ? initialTab : 'about');
@@ -94,7 +94,7 @@ export default function TutorDetails() {
               <Text style={type.subheading}>{formatShortDate(list[0].start)}</Text>
               <View style={styles.slotRow}>
                 {list.map((sl) => (
-                  <Pressable key={sl.id} onPress={() => router.push({ pathname: '/book/[tutorId]', params: { tutorId: tutor.id, slot: sl.id } })} accessibilityRole="button" accessibilityLabel={`Book ${formatShortDate(sl.start)} at ${formatTime(sl.start)}`} style={styles.slot}>
+                  <Pressable key={sl.id} onPress={() => router.push({ pathname: '/book/[tutorId]', params: { tutorId: tutor.id, slot: sl.id, grade, subject } })} accessibilityRole="button" accessibilityLabel={`Book ${formatShortDate(sl.start)} at ${formatTime(sl.start)}`} style={styles.slot}>
                     <Text style={[type.label, { color: colors.primaryDeep }]}>{formatTime(sl.start)}</Text>
                   </Pressable>
                 ))}
@@ -113,7 +113,7 @@ export default function TutorDetails() {
       footer={
         <View style={styles.footer}>
           {thread ? <Button label="Chat" icon={MessageCircle} variant="secondary" onPress={() => router.push(`/chat/${thread.id}`)} style={{ flex: 1 }} /> : null}
-          <Button label="Book Session" icon={CalendarPlus} onPress={() => router.push(`/book/${tutor.id}`)} style={{ flex: 2 }} testID="book-session" />
+          <Button label="Book Session" icon={CalendarPlus} onPress={() => router.push({ pathname: '/book/[tutorId]', params: { tutorId: tutor.id, grade, subject } })} style={{ flex: 2 }} testID="book-session" />
         </View>
       }
     >

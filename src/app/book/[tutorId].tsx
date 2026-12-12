@@ -13,6 +13,7 @@ import { SlotPicker } from '@/components/SlotPicker';
 import { useResponsive } from '@/components/useResponsive';
 import type { Mode, Slot } from '@/data/types';
 import { newId, openSlotsFor } from '@/features/bookings/rules';
+import { classBandForGrade, GRADES, parseGrade, type Grade } from '@/features/learn/tamil-nadu';
 import { dateKeyOf, formatDate, formatTime } from '@/features/schedule/time';
 import { useAppStore } from '@/features/store/AppStore';
 import { formatInr, modeLabel } from '@/features/tutors/filter';
@@ -20,7 +21,7 @@ import { colors, radii, spacing, type } from '@/theme';
 import { PopIn } from '@/components/motion';
 
 export default function BookSession() {
-  const { tutorId, slot: preselect } = useLocalSearchParams<{ tutorId: string; slot?: string }>();
+  const { tutorId, slot: preselect, grade: requestedGrade, subject: requestedSubject } = useLocalSearchParams<{ tutorId: string; slot?: string; grade?: string; subject?: string }>();
   const { snapshot: s, book } = useAppStore();
   const { isWide } = useResponsive();
   const tutor = s.tutors.find((t) => t.id === tutorId);
@@ -29,7 +30,12 @@ export default function BookSession() {
   const [date, setDate] = useState<string | null>(initial ? dateKeyOf(initial.start) : slots[0] ? dateKeyOf(slots[0].start) : null);
   const [slot, setSlot] = useState<Slot | null>(initial);
   const [mode, setMode] = useState<Mode>(tutor?.modes[0] ?? 'online');
-  const [subject, setSubject] = useState<string>(() => tutor?.subjects.find((x) => s.profile?.subjects.includes(x)) ?? tutor?.subjects[0] ?? '');
+  const [subject, setSubject] = useState<string>(() => tutor?.subjects.find((value) => value === requestedSubject) ?? tutor?.subjects.find((value) => s.profile?.subjects.includes(value)) ?? tutor?.subjects[0] ?? '');
+  const tutorGrades = GRADES.filter((value) => tutor?.classes.includes(classBandForGrade(value)));
+  const [grade, setGrade] = useState<Grade | undefined>(() => {
+    const preferred = parseGrade(requestedGrade) ?? parseGrade(s.profile?.classOrQualification);
+    return preferred && tutorGrades.includes(preferred) ? preferred : tutorGrades[0];
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedId, setConfirmedId] = useState<string | null>(null);
@@ -45,7 +51,7 @@ export default function BookSession() {
     setError(null);
     try {
       await new Promise((r) => setTimeout(r, 700)); // simulated demo payment
-      const id = await book({ tutorId: tutor.id, slotId: slot.id, mode, subject }, requestId.current);
+      const id = await book({ tutorId: tutor.id, slotId: slot.id, mode, subject, grade }, requestId.current);
       setConfirmedId(id);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Booking failed. Please try again.');
@@ -87,6 +93,14 @@ export default function BookSession() {
       </View>
       <Text style={type.label}>Subject</Text>
       <View style={styles.wrap}>{tutor.subjects.map((x) => <Chip key={x} label={x} selected={subject === x} onPress={() => setSubject(x)} />)}</View>
+      {tutorGrades.length ? (
+        <>
+          <Text style={type.label}>Learner’s class</Text>
+          <View style={styles.wrap}>
+            {tutorGrades.map((value) => <Chip key={value} label={`Class ${value}`} selected={grade === value} onPress={() => setGrade(value)} testID={`book-grade-${value}`} />)}
+          </View>
+        </>
+      ) : null}
       <Text style={type.label}>Delivery mode</Text>
       <View style={styles.wrap}>
         {tutor.modes.map((m) => <Chip key={m} label={`${modeLabel(m)} · ${formatInr(tutor.price[m] ?? 0)}`} icon={m === 'online' ? Video : House} selected={mode === m} onPress={() => setMode(m)} testID={`book-mode-${m}`} />)}

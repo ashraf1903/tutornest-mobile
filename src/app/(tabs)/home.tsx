@@ -12,8 +12,8 @@ import { QuickLink } from '@/components/QuickLink';
 import { Screen } from '@/components/Screen';
 import { TutorCard } from '@/components/TutorCard';
 import { useResponsive } from '@/components/useResponsive';
-import type { Booking, Snapshot } from '@/data/types';
-import { sortUpcoming } from '@/features/bookings/rules';
+import type { Snapshot } from '@/data/types';
+import { nextBookedClass } from '@/features/bookings/rules';
 import { HeroStat, RoleHero, ScoreRing } from '@/features/dashboard/RoleHero';
 import { ActivityFeed, BadgeGrid, CheckList, homeworkItems, MiniBars, Panel, StatTile, SubjectBars } from '@/features/dashboard/widgets';
 import { roleLabel } from '@/features/profile/rules';
@@ -22,16 +22,20 @@ import { useAppStore } from '@/features/store/AppStore';
 import { formatInr, modeLabel } from '@/features/tutors/filter';
 import { colors, radii, spacing, type } from '@/theme';
 
-function NextClass({ booking, s, index }: { booking: Booking | undefined; s: Snapshot; index: number }) {
-  if (!booking) {
+function NextClass({ s, index }: { s: Snapshot; index: number }) {
+  const booking = nextBookedClass(s.bookings);
+  const tutor = booking && s.tutors.find((t) => t.id === booking.tutorId);
+  if (!booking || !tutor) {
     return (
-      <Panel title="Next class" index={index}>
-        <Text style={type.caption}>No upcoming classes. Find a tutor and book your next session.</Text>
-        <Button label="Find a Tutor" icon={Search} onPress={() => router.push('/tutors')} />
+      <Panel title="Next class" index={index} testID="next-class">
+        <Text style={type.caption}>Book a class to see your next session here.</Text>
+        <View style={styles.row}>
+          <Button label="Subjects" icon={Compass} compact onPress={() => router.push('/explore')} style={{ flex: 1 }} />
+          <Button label="My Bookings" icon={CalendarCheck} variant="secondary" compact onPress={() => router.push('/bookings')} style={{ flex: 1 }} />
+        </View>
       </Panel>
     );
   }
-  const tutor = s.tutors.find((t) => t.id === booking.tutorId)!;
   return (
     <Panel title="Next class" index={index} testID="next-class" action={<Text style={[type.label, { color: colors.primary }]}>{formatShortDate(booking.start)}</Text>}>
       <View style={styles.row}>
@@ -78,7 +82,6 @@ function Columns({ main, side }: { main: ReactNode; side: ReactNode }) {
 function ParentDashboard({ s }: { s: Snapshot }) {
   const { toggleHomework } = useAppStore();
   const L = s.dashboard.learner;
-  const next = sortUpcoming(s.bookings)[0];
   const due = s.dashboard.homework.filter((h) => !h.done).length;
   const attendance = Math.round((s.progress.attendance.attended / s.progress.attendance.total) * 100);
   const { columns } = useResponsive();
@@ -94,7 +97,7 @@ function ParentDashboard({ s }: { s: Snapshot }) {
               <HeroStat label="Study streak" value={`${L.streakDays} days`} />
             </View>
           </RoleHero>
-          <NextClass booking={next} s={s} index={1} />
+          <NextClass s={s} index={1} />
           <View style={styles.stats}>
             <StatTile icon={CalendarCheck} label="Classes this month" basis={120} value={L.classesThisMonth} index={2} testID="stat-classes" />
             <StatTile icon={Timer} label="Hours learned" basis={120} value={L.hoursThisMonth} decimals={1} tint="#0F766E" index={3} />
@@ -138,7 +141,6 @@ function ParentDashboard({ s }: { s: Snapshot }) {
 function StudentDashboard({ s }: { s: Snapshot }) {
   const { toggleHomework, toggleGoal } = useAppStore();
   const L = s.dashboard.learner;
-  const next = sortUpcoming(s.bookings)[0];
   const goalsDone = L.goals.filter((g) => g.done).length;
   return (
     <Columns
@@ -151,7 +153,7 @@ function StudentDashboard({ s }: { s: Snapshot }) {
             <GrowBar percent={(goalsDone / L.goals.length) * 100} color={colors.success} />
             <CheckList items={L.goals.map((g) => ({ id: g.id, title: g.label, done: g.done }))} onToggle={(id) => void toggleGoal(id)} testIDPrefix="goal" />
           </Panel>
-          <NextClass booking={next} s={s} index={2} />
+          <NextClass s={s} index={2} />
           <Reveal index={3}>
             <View style={styles.grid}>
               <QuickLink icon={Search} label="Find a Tutor" caption="Search by subject" onPress={() => router.push('/tutors')} testID="quick-find" />

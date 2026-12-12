@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { echoCount, installSpeechFakes, mockWikipedia, speakAloud, spoken } from './fakes';
-import { freshStart, tid } from './helpers';
+import { freshStart, onboard, tid } from './helpers';
 
 async function getStartedToClassroom(page: Page) {
   await freshStart(page);
@@ -17,16 +17,16 @@ async function getStartedToClassroom(page: Page) {
 
 const lastTutorLine = (page: Page) => page.getByTestId('tutor-line').filter({ visible: true }).last();
 
-test('full journey: Get Started → live demo → name exchange → lesson question → follow-ups', async ({ page }) => {
+test('full journey: Get Started → demo classroom → name exchange → lesson question → follow-ups', async ({ page }) => {
   await installSpeechFakes(page);
   await mockWikipedia(page);
   await getStartedToClassroom(page);
 
-  // Lesson video: starts muted (autoplay rules), sound button unmutes it.
-  await expect(tid(page, 'video-sound')).toContainText('Tap for sound');
-  await tid(page, 'video-sound').click();
-  await expect(tid(page, 'video-sound')).toContainText('Sound on');
-  await expect.poll(() => page.evaluate(() => { const v = document.querySelector('video')!; return { muted: v.muted, paused: v.paused, hasAudio: v.duration > 0 }; })).toEqual({ muted: false, paused: false, hasAudio: true });
+  const video = tid(page, 'lesson-stage').locator('video');
+  await expect(video).toHaveJSProperty('paused', true);
+  await tid(page, 'toggle-lesson').click();
+  await expect(video).toHaveJSProperty('muted', false);
+  await expect(video).toHaveJSProperty('paused', false);
 
   // Tutor introduces themself after the click and the video pauses so voices don't overlap.
   await tid(page, 'start-tutor').click();
@@ -66,6 +66,61 @@ test('full journey: Get Started → live demo → name exchange → lesson quest
   const learner = await page.getByTestId('learner-line').filter({ visible: true }).allTextContents();
   expect(learner).toEqual(['I’m Arun', 'What is a fraction?', 'Tell me more', 'Can you give an example?', 'What is my name?']);
 });
+
+const subjectBookings = [
+  { subject: 'Science', tutor: 'priya-sharma', title: 'Photosynthesis', asset: 'photosynthesis' },
+  { subject: 'Tamil', tutor: 'divya-natarajan', title: 'உயிரெழுத்துகள்', asset: 'tamil-vowels' },
+  { subject: 'English', tutor: 'meena-krishnan', title: 'Action Verbs', asset: 'action-verbs' },
+  { subject: 'Computer Science', tutor: 'arjun-ravi', title: 'What Is an Algorithm?', asset: 'algorithms' },
+  { subject: 'Social Studies', tutor: 'meena-krishnan', title: 'Reading Map Directions', asset: 'map-directions' },
+];
+
+for (const { subject, tutor, title, asset } of subjectBookings) {
+  test(`${subject} booking plays its own recorded lesson with narration`, async ({ page }) => {
+    await onboard(page);
+    await tid(page, 'quick-find').click();
+    await tid(page, `tutor-card-${tutor}`).click();
+    await tid(page, 'book-session').click();
+    await page.getByRole('button', { name: subject, exact: true }).filter({ visible: true }).click();
+    await tid(page, 'book-mode-online').click();
+    // A class booked after the starter Maths session must still appear on Home.
+    const laterSlot = await page.evaluate((tutorId) => {
+      const { bookings, slots } = JSON.parse(localStorage.getItem('tutornest:snapshot')!);
+      const sample = bookings.find((booking: { id: string }) => booking.id === 'bk-seed-upcoming');
+      return slots.find((slot: { tutorId: string; start: string; bookingId: string | null }) =>
+        slot.tutorId === tutorId && !slot.bookingId && slot.start > sample.start
+      ) as { id: string; start: string };
+    }, tutor);
+    await tid(page, `date-${laterSlot.start.slice(0, 10)}`).click();
+    await tid(page, `slot-${laterSlot.id}`).click();
+    await tid(page, 'pay-confirm').click();
+    await expect(tid(page, 'session-confirmed')).toBeVisible();
+    await page.goto('/home');
+    const nextClass = tid(page, 'next-class');
+    await expect(nextClass).toContainText(`${subject} with`);
+    await nextClass.getByRole('button', { name: 'Join class' }).click();
+
+    const classroom = tid(page, 'screen-classroom');
+    await expect(tid(page, 'lesson-title')).toHaveText(title);
+    await expect(classroom.getByText(/recorded lesson ·/i)).toBeVisible();
+    await expect(classroom.getByText(/\blive\b/i)).toHaveCount(0);
+    await expect(tid(page, 'lesson-source').locator('a')).toHaveAttribute('href', /^https:\/\/(en|ta)\.wikipedia\.org\//);
+    const video = tid(page, 'lesson-stage').locator('video');
+    await expect(video).toHaveAttribute('src', new RegExp(`${asset}-lesson.*\\.mp4`));
+    await tid(page, 'toggle-lesson').click();
+    await expect(video).toHaveJSProperty('muted', false);
+    await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement & {
+      webkitAudioDecodedByteCount: number;
+    }).webkitAudioDecodedByteCount)).toBeGreaterThan(0);
+    await tid(page, 'video-sound').click();
+    await expect(video).toHaveJSProperty('muted', true);
+    await tid(page, 'video-sound').click();
+    await expect(video).toHaveJSProperty('muted', false);
+    await expect(tid(page, 'toggle-lesson')).toHaveText('Pause lesson');
+    await tid(page, 'toggle-lesson').click();
+    await expect(video).toHaveJSProperty('paused', true);
+  });
+}
 
 test('mic denied: learner types and the conversation continues', async ({ page }) => {
   await installSpeechFakes(page, { micDenied: true });

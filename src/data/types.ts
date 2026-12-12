@@ -59,6 +59,7 @@ export interface Booking {
   durationMin: number;
   mode: Mode;
   subject: string;
+  grade?: number;
   priceInr: number;
   status: BookingStatus;
   createdAt: string;

@@ -11,8 +11,10 @@ import { EmptyState, InlineMessage, SectionTitle } from '@/components/Feedback';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { useResponsive } from '@/components/useResponsive';
-import { isSubject, SUBJECT_META } from '@/features/learn/subjects';
+import { isSubject, subjectLabel, SUBJECT_META } from '@/features/learn/subjects';
+import { classBandForGrade, parseGrade, practiceTopic, TEXTBOOKS } from '@/features/learn/tamil-nadu';
 import { loadArticle, searchBoth, sentences, SourceUnavailableError, type WikiSearchHit, type WikiSummary } from '@/features/learn/wikipedia';
+import { useSnapshot } from '@/features/store/AppStore';
 import { SourceLink } from '@/features/tutor/SourceLink';
 import { colors, radii, spacing, type } from '@/theme';
 import { Reveal, Skeleton } from '@/components/motion';
@@ -61,8 +63,12 @@ function ArticleCard({ load, onRetry, testID }: { load: Load<WikiSummary>; onRet
 }
 
 export default function LearnSubject() {
-  const { subject } = useLocalSearchParams<{ subject: string }>();
+  const { subject, grade: requestedGrade } = useLocalSearchParams<{ subject: string; grade?: string }>();
   const { isWide } = useResponsive();
+  const snapshot = useSnapshot();
+  const grade = parseGrade(requestedGrade) ?? parseGrade(snapshot.profile?.classOrQualification) ?? 8;
+  const gradeTopic = isSubject(subject) ? practiceTopic(grade, subject) : undefined;
+  const hasTutor = snapshot.tutors.some((tutor) => tutor.subjects.includes(subject) && tutor.classes.includes(classBandForGrade(grade)));
   const meta = isSubject(subject) ? SUBJECT_META[subject] : null;
   const [overview, setOverview] = useState<Load<WikiSummary>>({ state: 'loading' });
   const [topic, setTopic] = useState<Load<WikiSummary>>({ state: 'idle' });
@@ -119,13 +125,29 @@ export default function LearnSubject() {
 
   const left = (
     <View style={[{ gap: spacing.lg }, isWide && { flex: 1 }]}>
+      {gradeTopic ? (
+        <>
+          <SectionTitle title={`Class ${grade} practice`} />
+          <Card style={{ gap: spacing.sm }} testID="curriculum-practice">
+            <Text style={type.subheading}>{gradeTopic[0]}</Text>
+            {gradeTopic[2] ? <Text style={type.body}>{gradeTopic[2]}</Text> : null}
+            <Button label="Read about this topic" icon={BookOpen} variant="secondary" compact onPress={() => openTopic(gradeTopic[1])} testID={`topic-${gradeTopic[1].replace(/[^A-Za-z]/g, '')}`} />
+            <SourceLink label="Tamil Nadu School Education · Textbooks" url={TEXTBOOKS} />
+          </Card>
+          <ArticleCard load={topic} onRetry={() => topicTitle && openTopic(topicTitle)} testID="topic" />
+        </>
+      ) : null}
       <SectionTitle title="Overview" />
       <ArticleCard load={overview} onRetry={loadOverview} testID="overview" />
-      <SectionTitle title="Start with a topic" />
-      <View style={styles.wrap}>
-        {meta.topics.map((t) => <Chip key={t} label={t.replace(/ \(.*\)$/, '')} selected={topicTitle === t} onPress={() => openTopic(t)} testID={`topic-${t.replace(/[^A-Za-z]/g, '')}`} />)}
-      </View>
-      <ArticleCard load={topic} onRetry={() => topicTitle && openTopic(topicTitle)} testID="topic" />
+      {!gradeTopic ? (
+        <>
+          {meta.topics.length > 0 ? <SectionTitle title="Start with a topic" /> : null}
+          <View style={styles.wrap}>
+            {meta.topics.map((t) => <Chip key={t} label={t.replace(/ \(.*\)$/, '')} selected={topicTitle === t} onPress={() => openTopic(t)} testID={`topic-${t.replace(/[^A-Za-z]/g, '')}`} />)}
+          </View>
+          <ArticleCard load={topic} onRetry={() => topicTitle && openTopic(topicTitle)} testID="topic" />
+        </>
+      ) : null}
     </View>
   );
 
@@ -157,13 +179,13 @@ export default function LearnSubject() {
             </Pressable></Reveal>
           ))
         : null}
-      <Button label={`Find ${subject} tutors`} icon={Users} variant="secondary" onPress={() => router.push({ pathname: '/tutors', params: { subject } })} testID="find-subject-tutors" />
+      {hasTutor ? <Button label={`Find ${subjectLabel(subject)} tutors`} icon={Users} variant="secondary" onPress={() => router.push({ pathname: '/tutors', params: { subject, grade: String(grade) } })} testID="find-subject-tutors" /> : null}
       <Text style={type.caption}>Learning content comes from Wikipedia and Simple English Wikipedia (CC BY-SA 4.0). Always check the source link.</Text>
     </View>
   );
 
   return (
-    <Screen testID="screen-learn" header={<AppHeader title={subject} subtitle={meta.blurb} fallbackHref="/explore" right={<View style={[styles.icon, { backgroundColor: `${meta.tint}18` }]}><Icon size={24} color={meta.tint} /></View>} />}>
+    <Screen testID="screen-learn" header={<AppHeader title={subjectLabel(subject)} subtitle={`Class ${grade} · Tamil Nadu State Board`} fallbackHref="/explore" right={<View style={[styles.icon, { backgroundColor: `${meta.tint}18` }]}><Icon size={24} color={meta.tint} /></View>} />}>
       {isWide ? <View style={styles.wide}>{left}{right}</View> : <>{left}{right}</>}
     </Screen>
   );
