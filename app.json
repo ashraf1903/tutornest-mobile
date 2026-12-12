@@ -52,6 +52,12 @@
       "typedRoutes": false,
       "reactCompiler": true
     },
-    "description": "TutorNest \u2014 Learn \u2022 Connect \u2022 Grow. Demo tutoring app with seeded local data."
+    "description": "TutorNest \u2014 Learn \u2022 Connect \u2022 Grow. Demo tutoring app with seeded local data.",
+    "owner": "ashraf.19",
+    "extra": {
+      "eas": {
+        "projectId": "af938e37-42c5-4d9b-a5d9-19b29bd6b31d"
+      }
+    }
   }
 }

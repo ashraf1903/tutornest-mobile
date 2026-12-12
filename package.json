@@ -53,7 +53,8 @@
     "assets": "node scripts/generate-assets.mjs && python scripts/generate-lesson.py && python scripts/narrate-lesson.py",
     "screenshots": "node scripts/capture-screens.mjs",
     "board": "node scripts/build-board.mjs",
-    "presentation": "node scripts/capture-screens.mjs && node scripts/build-board.mjs"
+    "presentation": "node scripts/capture-screens.mjs && node scripts/build-board.mjs",
+    "videos": "node scripts/record-demos.mjs"
   },
   "private": true
 }

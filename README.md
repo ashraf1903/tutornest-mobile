@@ -4,6 +4,8 @@ TutorNest is a demo tutoring app built with **Expo SDK 58, React Native, Expo Ro
 
 The app starts with seeded demo data and needs **no accounts, API keys or servers**. Everything is stored on the device in AsyncStorage.
 
+**Try it in a browser:** https://tutornest.expo.app (phone or laptop). **Watch it:** [demo videos](#demo-videos).
+
 ![TutorNest workflow board](presentation/tutornest-workflow-board.png)
 
 ## Documentation
@@ -34,6 +36,28 @@ Details and the full package list: [docs/TECH_STACK.md](docs/TECH_STACK.md).
 | `presentation/tutornest-workflow-board.png` | 4800 × 3200 board, 6 phones per row |
 | `presentation/tutornest-workflow-board.html` | Same board as HTML (relative paths to `screens/` and `logo.png`) |
 | `presentation/screens/*.png` | The 12 screens captured from Expo Web at 390 × 844, 2× density |
+| `presentation/videos/*.mp4` | Silent demo videos with captions, one per flow, plus `00-full-demo.mp4` |
+
+## Demo videos
+
+Recorded from Expo Web with captions for each step (no sound). Phone videos are 780 × 1688; the laptop video is 1366 × 820.
+
+| Video | What it shows |
+| --- | --- |
+| [00-full-demo.mp4](presentation/videos/00-full-demo.mp4) | Videos 01–12 joined into one walkthrough |
+| [01-parent-signup-dashboard.mp4](presentation/videos/01-parent-signup-dashboard.mp4) | Get Started, choose Parent, save the profile, Parent dashboard, tick homework |
+| [02-find-and-book-tutor.mp4](presentation/videos/02-find-and-book-tutor.mp4) | Search and filters, Priya's About / Reviews / Slots, book and demo-pay, Session Confirmed |
+| [03-classroom-voice-tutor.mp4](presentation/videos/03-classroom-voice-tutor.mp4) | Join class, Play lesson, talk with Priya (name, "What is a fraction?", follow-ups) with Wikipedia sources, Finish class |
+| [04-subject-lessons.mp4](presentation/videos/04-subject-lessons.mp4) | Book Tamil with Divya Natarajan and play the narrated உயிரெழுத்துகள் (vowels) lesson |
+| [05-rate-and-review.mp4](presentation/videos/05-rate-and-review.mp4) | Rate 5 stars, write a review, see it on Priya's profile (121 reviews) |
+| [06-manage-bookings.mp4](presentation/videos/06-manage-bookings.mp4) | Reschedule, cancel with confirmation, complete a home visit, booking history |
+| [07-chat.mp4](presentation/videos/07-chat.mp4) | Send a message to Priya; it is still there after a refresh |
+| [08-progress.mp4](presentation/videos/08-progress.mp4) | 87% score, weekly chart, attendance, assignments, topic mastery |
+| [09-explore-and-learn.mp4](presentation/videos/09-explore-and-learn.mp4) | Tamil Nadu curriculum by class and group, Class 7 Science from Wikipedia with practice topics, search, Find tutors |
+| [10-student-dashboard.mp4](presentation/videos/10-student-dashboard.mp4) | Student sign-up, XP and streak, today's goals, badges, My Classes |
+| [11-tutor-dashboard.mp4](presentation/videos/11-tutor-dashboard.mp4) | Tutor sign-up, earnings, accept and decline requests, students, teaching schedule |
+| [12-profile-and-reset.mp4](presentation/videos/12-profile-and-reset.mp4) | Edit the profile, Reset Demo Data with confirmation |
+| [13-laptop-layout.mp4](presentation/videos/13-laptop-layout.mp4) | Sidebar navigation and multi-column grids on a wide screen |
 
 ## Windows setup (PowerShell)
 
@@ -102,6 +126,30 @@ npm.cmd run presentation
 
 The original artwork can be regenerated with `npm.cmd run assets` (requires Python with Pillow, plus ffmpeg).
 
+## Record the demo videos
+
+```powershell
+npx.cmd expo export -p web
+npm.cmd run videos
+```
+
+`npm run videos` serves `dist/`, plays each flow in Playwright (a fake speaker and microphone stand in for the voice tutor; Wikipedia answers are live), and saves `presentation/videos/*.mp4`. It needs ffmpeg on `PATH`, or `$env:FFMPEG` set to `ffmpeg.exe`. Record only some videos with `npm.cmd run videos -- 03 08`. If Playwright's Chromium isn't installed, set `$env:CHROMIUM_PATH` to a Chromium-based browser such as `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`.
+
+## Publish: web link and Android APK
+
+The web app is hosted on EAS Hosting at https://tutornest.expo.app. To publish a new version (Expo account `ashraf.19`):
+
+```powershell
+npx.cmd expo export -p web
+npx.cmd eas-cli@latest deploy --prod
+```
+
+To build an installable Android APK in the cloud (the `preview` profile in `eas.json`), then share the download link that EAS prints:
+
+```powershell
+npx.cmd eas-cli@latest build -p android --profile preview
+```
+
 ## College demo walkthrough (about 5 minutes)
 
 1. **Sign Up / Choose Role**: tap **Get Started**, choose **I am a Parent**, then **Continue as Parent**.
@@ -160,5 +208,5 @@ src/storage/      Versioned AsyncStorage snapshot
 src/theme/        Colours, spacing, typography, radii, shadows
 tests/            Playwright web smoke tests
 scripts/          Asset generation, screenshot capture, board builder, static server
-presentation/     Generated board (PNG + HTML) and screens
+presentation/     Generated board (PNG + HTML), screens and demo videos
 ```
